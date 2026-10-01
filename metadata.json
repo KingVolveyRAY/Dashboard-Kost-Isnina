@@ -1,0 +1,6 @@
+{
+  "name": "Kost Isnina UIN Jakarta",
+  "description": "Web dashboard pengelolaan dan pelaporan Kost Isnina UIN Jakarta. Pemantauan okupansi 58 kamar, 11 zona WiFi, laporan kerusakan, fasilitas, dan notifikasi WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
