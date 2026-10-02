@@ -132,7 +132,7 @@ export const ImportDataView: React.FC = () => {
         kapasitas: isNonSewa ? 0 : Number(row.kapasitas) || 2,
         status_manual: isNonSewa ? 'NON_SEWA' : null,
         keterangan: row.keterangan || undefined,
-        nomor_meter_listrik: `14205566${row.nomor}`,
+        nomor_meter_listrik: undefined,
       };
       newRooms.push(roomObj);
 

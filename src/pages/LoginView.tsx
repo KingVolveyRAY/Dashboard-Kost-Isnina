@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Database,
+  DoorOpen,
   Eye,
   EyeOff,
   Home,
@@ -28,6 +29,8 @@ export const LoginView: React.FC = () => {
     loginWithCredentials,
     signUpWithCredentials,
     isSupabaseActive,
+    rooms,
+    getRoomOccupancy,
   } = useKost();
 
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
@@ -51,6 +54,14 @@ export const LoginView: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+
+  // Filter and sort available rooms for registration
+  const sortedRooms = [...rooms]
+    .filter((r) => r.status_manual !== 'NON_SEWA')
+    .sort((a, b) => parseInt(a.nomor, 10) - parseInt(b.nomor, 10));
+
+  const selectedRoomObj = regKamarNomor ? rooms.find((r) => r.nomor === regKamarNomor) : null;
+  const selectedOccInfo = selectedRoomObj ? getRoomOccupancy(selectedRoomObj.id) : null;
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +94,22 @@ export const LoginView: React.FC = () => {
     if (regPassword.length < 6) {
       setErrorMsg('Password wajib minimal 6 karakter.');
       return;
+    }
+
+    if (regRole === 'PENGHUNI' && !regKamarNomor) {
+      setErrorMsg('Silakan pilih nomor kamar kost yang Anda tempati.');
+      return;
+    }
+
+    if (regRole === 'PENGHUNI' && regKamarNomor) {
+      const room = rooms.find((r) => r.nomor === regKamarNomor);
+      if (room) {
+        const occ = getRoomOccupancy(room.id);
+        if (occ.count >= room.kapasitas) {
+          setErrorMsg(`Kamar ${room.nomor} sudah penuh (${room.kapasitas}/${room.kapasitas} orang). Silakan pilih kamar lain.`);
+          return;
+        }
+      }
     }
 
     setIsLoading(true);
@@ -424,16 +451,98 @@ export const LoginView: React.FC = () => {
 
                 {regRole === 'PENGHUNI' && (
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Nomor Kamar yang Disewa (Opsional)
-                    </label>
-                    <input
-                      type="text"
-                      value={regKamarNomor}
-                      onChange={(e) => setRegKamarNomor(e.target.value)}
-                      placeholder="Contoh: 01, 15, 31"
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 outline-none"
-                    />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-xs font-semibold text-slate-300">
+                        Pilih Nomor Kamar yang Anda Tempati <span className="text-emerald-400">*</span>
+                      </label>
+                      <span className="text-[10px] text-slate-400 font-medium">Otomatis sinkron ke Admin & Pemilik</span>
+                    </div>
+
+                    <div className="relative">
+                      <select
+                        value={regKamarNomor}
+                        onChange={(e) => setRegKamarNomor(e.target.value)}
+                        required={regRole === 'PENGHUNI'}
+                        className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pl-8 text-xs text-white outline-none cursor-pointer"
+                      >
+                        <option value="">-- Pilih Kamar Anda (58 Kamar) --</option>
+                        {sortedRooms.map((r) => {
+                          const occ = getRoomOccupancy(r.id);
+                          const current = occ.count;
+                          const cap = r.kapasitas;
+                          const isFull = current >= cap;
+                          const bld =
+                            r.block_code === 'AB'
+                              ? `Gedung ${r.gedung} Lt ${r.lantai}`
+                              : `Gedung ${r.block_code}${r.lantai ? ` Lt ${r.lantai}` : ''}`;
+
+                          let statusBadge = '';
+                          if (isFull) {
+                            statusBadge = `[PENUH ${current}/${cap}]`;
+                          } else if (current > 0) {
+                            statusBadge = `[Terisi ${current}/${cap} orang]`;
+                          } else {
+                            statusBadge = `[Kosong 0/${cap}]`;
+                          }
+
+                          return (
+                            <option
+                              key={r.id}
+                              value={r.nomor}
+                              disabled={isFull}
+                              className={isFull ? 'text-slate-500' : 'text-slate-100'}
+                            >
+                              Kamar {r.nomor} ({bld} · {r.tipe}) — {statusBadge}
+                            </option>
+                          );
+                        })}
+                      </select>
+                      <div className="absolute left-2.5 top-2.5 text-slate-500 pointer-events-none">
+                        <DoorOpen className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
+
+                    {/* Dynamic Capacity Feedback */}
+                    {selectedRoomObj && (
+                      <div
+                        className={`mt-2 p-2.5 rounded-xl border text-xs flex items-start gap-2.5 animate-in fade-in duration-150 ${
+                          selectedOccInfo && selectedOccInfo.count > 0
+                            ? 'bg-amber-950/40 border-amber-800/60 text-amber-200'
+                            : 'bg-emerald-950/40 border-emerald-800/60 text-emerald-200'
+                        }`}
+                      >
+                        <DoorOpen className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+                        <div className="leading-snug">
+                          {selectedOccInfo && selectedOccInfo.count > 0 ? (
+                            <div>
+                              <p className="font-semibold text-white">
+                                Kamar {selectedRoomObj.nomor} saat ini telah terisi{' '}
+                                <span className="text-amber-400 font-bold">
+                                  {selectedOccInfo.count}/{selectedRoomObj.kapasitas} orang
+                                </span>
+                                {selectedOccInfo.residents.length > 0 && (
+                                  <span className="text-slate-300 font-normal">
+                                    {' '}(atas nama {selectedOccInfo.residents.map((res) => res.nama).join(', ')})
+                                  </span>
+                                )}
+                              </p>
+                              <p className="text-[11px] text-amber-300/90 mt-0.5">
+                                Anda mendaftar sebagai teman sekamar (penghuni ke-2). Data otomatis terhubung di dasbor pengelola.
+                              </p>
+                            </div>
+                          ) : (
+                            <div>
+                              <p className="font-semibold text-white">
+                                Kamar {selectedRoomObj.nomor} tersedia (Kapasitas {selectedRoomObj.kapasitas} orang).
+                              </p>
+                              <p className="text-[11px] text-emerald-300/90 mt-0.5">
+                                Anda akan terdaftar sebagai penghuni utama kamar ini.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

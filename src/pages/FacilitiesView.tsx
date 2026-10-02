@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
 import {
   AlertCircle,
   Bell,
   Car,
+  Check,
   CheckCircle2,
   Clock,
   Copy,
+  Edit3,
   Info,
   Layers,
   Refrigerator,
@@ -13,12 +14,13 @@ import {
   SunMedium,
   UtensilsCrossed,
   WashingMachine,
+  X,
   Zap,
 } from 'lucide-react';
 import { useKost } from '../context/KostContext';
 
 export const FacilitiesView: React.FC = () => {
-  const { currentUser, rooms, residents, showToast } = useKost();
+  const { currentUser, rooms, residents, updateRoom, showToast } = useKost();
 
   const isOwnerOrAdmin = currentUser.role === 'PEMILIK' || currentUser.role === 'ADMIN';
 
@@ -26,6 +28,27 @@ export const FacilitiesView: React.FC = () => {
   const myRoom = currentUser.kamar_nomor
     ? rooms.find((r) => r.nomor === currentUser.kamar_nomor)
     : null;
+
+  const [isEditingMeter, setIsEditingMeter] = useState(false);
+  const [meterInput, setMeterInput] = useState('');
+
+  const handleStartEditMeter = () => {
+    setMeterInput(myRoom?.nomor_meter_listrik || '');
+    setIsEditingMeter(true);
+  };
+
+  const handleSaveMeter = () => {
+    if (!myRoom) return;
+    const cleanMeter = meterInput.trim();
+    updateRoom(myRoom.id, { nomor_meter_listrik: cleanMeter || undefined });
+    setIsEditingMeter(false);
+    showToast(
+      cleanMeter
+        ? `Nomor kWh meter PLN Kamar ${myRoom.nomor} berhasil diperbarui!`
+        : `Nomor kWh meter PLN Kamar ${myRoom.nomor} telah dikosongkan.`,
+      'success'
+    );
+  };
 
   // Parking data
   const vehiclesWithTenants = residents
@@ -74,23 +97,75 @@ export const FacilitiesView: React.FC = () => {
           </div>
         </div>
 
-        {/* If tenant, show their specific meter */}
+        {/* If tenant, show their specific meter with self-service edit */}
         {!isOwnerOrAdmin && myRoom && (
           <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-amber-300 dark:border-amber-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Nomor Meter Kamar Anda ({myRoom.nomor})</span>
-              <span className="text-xl font-bold font-mono text-slate-900 dark:text-white tracking-wider">
-                {myRoom.nomor_meter_listrik || 'Hubungi Admin Kost'}
-              </span>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Nomor Meter Kamar Anda ({myRoom.nomor})
+                </span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 font-semibold">
+                  Input Mandiri Penghuni
+                </span>
+              </div>
+
+              {isEditingMeter ? (
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <input
+                    type="text"
+                    value={meterInput}
+                    onChange={(e) => setMeterInput(e.target.value)}
+                    placeholder="Contoh: 1420556678 (11-12 digit)"
+                    className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-amber-400 dark:border-amber-700 rounded-lg text-sm font-mono text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 min-w-[200px]"
+                    autoFocus
+                  />
+                  <button
+                    onClick={handleSaveMeter}
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    Simpan
+                  </button>
+                  <button
+                    onClick={() => setIsEditingMeter(false)}
+                    className="px-2.5 py-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl font-bold font-mono text-slate-900 dark:text-white tracking-wider">
+                    {myRoom.nomor_meter_listrik || (
+                      <span className="text-sm font-normal text-amber-600 dark:text-amber-400 italic">
+                        Belum diisi (Klik "Input No. Meter" untuk mengisi)
+                      </span>
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
-            {myRoom.nomor_meter_listrik && (
-              <button
-                onClick={() => copyMeter(myRoom.nomor_meter_listrik!)}
-                className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                Salin Nomor Meter PLN
-              </button>
+
+            {!isEditingMeter && (
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                {myRoom.nomor_meter_listrik && (
+                  <button
+                    onClick={() => copyMeter(myRoom.nomor_meter_listrik!)}
+                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    Salin
+                  </button>
+                )}
+                <button
+                  onClick={handleStartEditMeter}
+                  className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5 text-amber-500" />
+                  {myRoom.nomor_meter_listrik ? 'Ubah No. Meter' : 'Input No. Meter'}
+                </button>
+              </div>
             )}
           </div>
         )}

@@ -10,9 +10,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   Car,
+  Check,
   CheckCircle2,
   Clock,
   DoorOpen,
+  Edit3,
   Flame,
   GraduationCap,
   Home,
@@ -56,6 +58,8 @@ export const DashboardView: React.FC<{
     rejectResident,
     getZoneStatus,
     getRoomOccupancy,
+    updateRoom,
+    showToast,
     setActiveTab,
   } = useKost();
 
@@ -188,6 +192,27 @@ export const DashboardView: React.FC<{
     ),
   ];
 
+  const [isEditingMyMeter, setIsEditingMyMeter] = useState(false);
+  const [myMeterInput, setMyMeterInput] = useState('');
+
+  const handleStartEditMyMeter = () => {
+    setMyMeterInput(myRoom?.nomor_meter_listrik || '');
+    setIsEditingMyMeter(true);
+  };
+
+  const handleSaveMyMeter = () => {
+    if (!myRoom) return;
+    const cleanMeter = myMeterInput.trim();
+    updateRoom(myRoom.id, { nomor_meter_listrik: cleanMeter || undefined });
+    setIsEditingMyMeter(false);
+    showToast(
+      cleanMeter
+        ? `Nomor meter PLN Kamar ${myRoom.nomor} berhasil disimpan!`
+        : `Nomor meter PLN Kamar ${myRoom.nomor} telah dikosongkan.`,
+      'success'
+    );
+  };
+
   // RESIDENT EXPERIENCE VIEW
   if (!isOwnerOrAdmin) {
     return (
@@ -253,12 +278,58 @@ export const DashboardView: React.FC<{
               </div>
             </div>
 
-            {myRoom?.nomor_meter_listrik && (
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5 text-amber-500" /> Meter Listrik:
-                </span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">{myRoom.nomor_meter_listrik}</span>
+            {myRoom && (
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium">
+                    <Zap className="w-3.5 h-3.5 text-amber-500" /> Meter Listrik PLN:
+                  </span>
+                  {!isEditingMyMeter && (
+                    <button
+                      onClick={handleStartEditMyMeter}
+                      className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                      title="Ubah No. Meter Listrik"
+                    >
+                      <Edit3 className="w-3 h-3 text-amber-500" />
+                      {myRoom.nomor_meter_listrik ? 'Ubah' : 'Input'}
+                    </button>
+                  )}
+                </div>
+
+                {isEditingMyMeter ? (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={myMeterInput}
+                      onChange={(e) => setMyMeterInput(e.target.value)}
+                      placeholder="11-12 digit no. meter"
+                      className="flex-1 px-2 py-1 bg-slate-50 dark:bg-slate-900 border border-amber-400 dark:border-amber-700 rounded-lg text-xs font-mono text-slate-900 dark:text-white outline-none"
+                      autoFocus
+                    />
+                    <button
+                      onClick={handleSaveMyMeter}
+                      className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <Check className="w-3 h-3" />
+                      Simpan
+                    </button>
+                    <button
+                      onClick={() => setIsEditingMyMeter(false)}
+                      className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">
+                      {myRoom.nomor_meter_listrik || (
+                        <span className="font-normal text-slate-400 italic">Belum diinput penghuni</span>
+                      )}
+                    </span>
+                    <span className="text-[10px] text-slate-400">Token mandiri</span>
+                  </div>
+                )}
               </div>
             )}
 

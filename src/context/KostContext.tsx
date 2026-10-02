@@ -148,7 +148,20 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [rooms, setRooms] = useState<Room[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_rooms');
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      try {
+        const parsed: Room[] = JSON.parse(saved);
+        return parsed.map((r) => ({
+          ...r,
+          nomor_meter_listrik:
+            r.nomor_meter_listrik && r.nomor_meter_listrik.startsWith('14205566')
+              ? undefined
+              : r.nomor_meter_listrik,
+        }));
+      } catch (e) {
+        console.error('Failed to parse saved rooms:', e);
+      }
+    }
     return CLEAN_ROOMS;
   });
 
@@ -773,8 +786,22 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!pass || pass.length < 6) {
       return { success: false, error: 'Password minimal 6 karakter untuk keamanan autentikasi.' };
     }
-    if (!data.nama.trim()) {
-      return { success: false, error: 'Nama lengkap wajib diisi.' };
+    // Validate room capacity and availability if tenant role selected
+    let targetRoom: Room | undefined = undefined;
+    if (data.role === 'PENGHUNI' && data.kamar_nomor) {
+      targetRoom = rooms.find((r) => r.nomor === data.kamar_nomor);
+      if (targetRoom) {
+        if (targetRoom.status_manual === 'NON_SEWA') {
+          return { success: false, error: `Kamar ${targetRoom.nomor} berstatus Non-sewa (kamar fasilitas/satpam).` };
+        }
+        const occInfo = getRoomOccupancy(targetRoom.id);
+        if (occInfo.count >= targetRoom.kapasitas) {
+          return {
+            success: false,
+            error: `Kamar ${targetRoom.nomor} sudah penuh (${targetRoom.kapasitas}/${targetRoom.kapasitas} orang). Silakan pilih nomor kamar lain.`,
+          };
+        }
+      }
     }
 
     // Call Supabase Auth
@@ -796,6 +823,51 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const filtered = prev.filter((u) => u.email.toLowerCase() !== cleanEmail);
       return [...filtered, newUser];
     });
+
+    // Auto-create Resident & Occupancy for Admin and Owner views
+    if (data.role === 'PENGHUNI' && targetRoom) {
+      const isPutra = targetRoom.block_code === 'AB';
+      const existingOccs = occupancies.filter((o) => o.room_id === targetRoom!.id && o.tanggal_keluar === null);
+      const isFirstResident = existingOccs.length === 0;
+
+      const newResId = `res_${Date.now()}`;
+      const newResident: Resident = {
+        id: newResId,
+        user_id: res.user?.id || newUser.id,
+        nama: data.nama.trim(),
+        tipe: isFirstResident ? 'UTAMA' : 'PENDAMPING',
+        no_hp: data.no_hp.trim(),
+        email: cleanEmail,
+        jenis_kelamin: isPutra ? 'L' : 'P',
+        kampus_jurusan: 'UIN Syarif Hidayatullah Jakarta',
+      };
+
+      const newOcc: Occupancy = {
+        id: `occ_${Date.now()}`,
+        room_id: targetRoom.id,
+        resident_id: newResId,
+        jenis_hunian: 'MENGHUNI',
+        tanggal_masuk: new Date().toISOString().split('T')[0],
+        tanggal_keluar: null,
+      };
+
+      setResidents((prev) => [...prev, newResident]);
+      setOccupancies((prev) => [...prev, newOcc]);
+
+      // Record system notification log
+      const newLog: NotificationLog = {
+        id: `notif_${Date.now()}`,
+        report_type: 'SISTEM',
+        report_id: newUser.id,
+        recipient_nama: 'Admin & Pemilik Kost',
+        recipient_no: (import.meta.env?.VITE_OWNER_WHATSAPP || '628131000622').replace(/\D/g, ''),
+        channel: 'WHATSAPP',
+        pesan: `[REGISTRASI PENGHUNI] ${data.nama} telah mendaftar dan otomatis menempati Kamar ${targetRoom.nomor} (Terisi ${existingOccs.length + 1}/${targetRoom.kapasitas} orang).`,
+        status: 'TERKIRIM',
+        waktu: new Date().toISOString(),
+      };
+      setNotificationLogs((prev) => [newLog, ...prev]);
+    }
 
     loginAsUser(newUser);
     showToast(`Pendaftaran akun ${data.nama} berhasil!`, 'success');
