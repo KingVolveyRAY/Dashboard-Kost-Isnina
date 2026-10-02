@@ -82,6 +82,13 @@ export async function registerWithEmail(
     });
 
     if (error) {
+      if (error.message?.toLowerCase().includes('confirmation email')) {
+        return {
+          success: false,
+          error:
+            'Server Supabase gagal mengirim email verifikasi. Buka Supabase Dashboard > Authentication > Providers > Email, lalu matikan (uncheck) "Confirm email" agar pendaftaran akun langsung aktif tanpa menunggu verifikasi email.',
+        };
+      }
       return { success: false, error: error.message };
     }
 
