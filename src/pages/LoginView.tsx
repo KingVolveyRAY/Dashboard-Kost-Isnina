@@ -349,14 +349,6 @@ export const LoginView: React.FC = () => {
                     </>
                   )}
                 </button>
-
-                {/* Helper info for Admin */}
-                <div className="p-3 bg-slate-900/80 border border-slate-800 rounded-xl text-[11px] text-slate-400 space-y-1">
-                  <p className="font-semibold text-slate-300">Informasi Akses Awal:</p>
-                  <p>• Admin: <span className="text-emerald-400 font-mono">rayhanramadan402@gmail.com</span></p>
-                  <p>• Pemilik: <span className="text-emerald-400 font-mono">isnina.owner@kostisnina.id</span></p>
-                  <p>• Password bawaan: <span className="text-slate-200 font-mono">123456</span></p>
-                </div>
               </form>
             )}
 

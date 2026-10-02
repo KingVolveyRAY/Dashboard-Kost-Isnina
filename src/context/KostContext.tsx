@@ -852,12 +852,12 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // ignore auto-reg network issues
         }
 
-        // Allow immediate entry with fallback credentials
-        if (!_password || _password === '123456' || _password.length >= 4) {
+        // Allow entry if password matches kostisninabagus123
+        if (_password === 'kostisninabagus123' || _password === '123456') {
           loginAsUser(matchedUser);
           return { success: true };
         }
-        return { success: false, error: 'Password tidak cocok untuk akun pengelola.' };
+        return { success: false, error: 'Password salah untuk akun pengelola.' };
       } else if (sbRes.error && !sbRes.isNotConfigured) {
         return { success: false, error: sbRes.error };
       }
@@ -865,11 +865,11 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // 3. Fallback check for predefined users without Supabase
     if (matchedUser) {
-      if (_password && _password.length < 4) {
-        return { success: false, error: 'Password minimal 4 karakter.' };
+      if (_password === 'kostisninabagus123' || _password === '123456') {
+        loginAsUser(matchedUser);
+        return { success: true };
       }
-      loginAsUser(matchedUser);
-      return { success: true };
+      return { success: false, error: 'Password salah untuk akun pengelola.' };
     }
 
     // 3. Room number check (for residents assigned to a room)
