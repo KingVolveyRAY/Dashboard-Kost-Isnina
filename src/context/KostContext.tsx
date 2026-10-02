@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   CLEAN_ROOMS,
-  DEMO_USERS,
   INITIAL_ADMIN_USERS,
   INITIAL_DAMAGE_REPORTS,
   INITIAL_NOTIFICATION_LOGS,
@@ -33,13 +32,26 @@ import {
   WifiZone,
 } from '../types';
 import { dispatchWhatsAppNotification } from '../utils/whatsapp';
+import {
+  isSupabaseConfigured,
+  loginWithEmail,
+  registerWithEmail,
+  signOutSupabase,
+  supabase,
+} from '../lib/supabase';
 
 interface KostContextType {
   currentUser: User;
   setCurrentUser: (user: User) => void;
   isAuthenticated: boolean;
+  isSupabaseActive: boolean;
   loginAsUser: (user: User) => void;
-  loginWithCredentials: (identifier: string, password?: string) => { success: boolean; error?: string };
+  loginWithCredentials: (identifier: string, password?: string) => Promise<{ success: boolean; error?: string }>;
+  signUpWithCredentials: (
+    email: string,
+    password: string,
+    data: { nama: string; no_hp: string; role: 'PEMILIK' | 'ADMIN' | 'PENGHUNI'; kamar_nomor?: string }
+  ) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   theme: 'dark' | 'light';
   setTheme: (theme: 'dark' | 'light') => void;
@@ -82,7 +94,6 @@ interface KostContextType {
   importInitialData: (newRooms: Room[], newResidents: Resident[], newOccupancies: Occupancy[]) => void;
   resetAllData: () => void;
   clearAllDummyData: () => void;
-  loadDemoData: () => void;
   registerNewResidentApplicant: (applicantData: {
     nama: string;
     email: string;
@@ -110,18 +121,13 @@ interface KostContextType {
 
 const KostContext = createContext<KostContextType | undefined>(undefined);
 
-// Deployment Mode:
-// By default, system starts in 'fresh' mode (bersih & kosong untuk operasional nyata).
-// If VITE_APP_MODE is set to 'demo', system will preload mock students & sample tickets.
-const isDemoModeConfigured = import.meta.env.VITE_APP_MODE === 'demo';
-
-// Storage key version v2 ensures clean deployment without stale dummy cache
-const STORAGE_KEY = 'kost_isnina_state_v2';
+// Storage key version v3 ensures clean start without any old demo cache
+const STORAGE_KEY = 'kost_isnina_state_v3';
 
 export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_user');
-    return saved ? JSON.parse(saved) : INITIAL_ADMIN_USERS[0];
+    return saved ? JSON.parse(saved) : INITIAL_ADMIN_USERS[1]; // Muhammad Rayhan Ramadhan (Admin)
   });
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -137,25 +143,25 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [users, setUsers] = useState<User[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_users');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? DEMO_USERS : INITIAL_ADMIN_USERS;
+    return INITIAL_ADMIN_USERS;
   });
 
   const [rooms, setRooms] = useState<Room[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_rooms');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? INITIAL_ROOMS : CLEAN_ROOMS;
+    return CLEAN_ROOMS;
   });
 
   const [residents, setResidents] = useState<Resident[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_residents');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? INITIAL_RESIDENTS : [];
+    return INITIAL_RESIDENTS;
   });
 
   const [occupancies, setOccupancies] = useState<Occupancy[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_occupancies');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? INITIAL_OCCUPANCIES : [];
+    return INITIAL_OCCUPANCIES;
   });
 
   const [wifiZones, setWifiZones] = useState<WifiZone[]>(() => {
@@ -166,19 +172,19 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [wifiReports, setWifiReports] = useState<WifiReport[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_wifireports');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? INITIAL_WIFI_REPORTS : [];
+    return INITIAL_WIFI_REPORTS;
   });
 
   const [damageReports, setDamageReports] = useState<DamageReport[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_damagereports');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? INITIAL_DAMAGE_REPORTS : [];
+    return INITIAL_DAMAGE_REPORTS;
   });
 
   const [notificationLogs, setNotificationLogs] = useState<NotificationLog[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_notiflogs');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? INITIAL_NOTIFICATION_LOGS : [];
+    return INITIAL_NOTIFICATION_LOGS;
   });
 
   const [whatsAppRecipients, setWhatsAppRecipients] = useState<WhatsAppRecipient[]>(() => {
@@ -189,8 +195,44 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [pendingApprovals, setPendingApprovals] = useState<PendingResidentApproval[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY + '_pendingapprovals');
     if (saved) return JSON.parse(saved);
-    return isDemoModeConfigured ? INITIAL_PENDING_APPROVALS : [];
+    return INITIAL_PENDING_APPROVALS;
   });
+
+  // Listen to Supabase Auth State changes in real time
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session?.user) {
+        try {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', session.user.id)
+            .maybeSingle();
+
+          const resolvedUser: User = {
+            id: session.user.id,
+            nama: profile?.nama || session.user.user_metadata?.nama || session.user.email?.split('@')[0] || 'Pengguna',
+            email: session.user.email || '',
+            role: (profile?.role || session.user.user_metadata?.role || 'PENGHUNI') as any,
+            no_hp: profile?.no_hp || session.user.user_metadata?.no_hp || '',
+            kamar_nomor: profile?.kamar_nomor || session.user.user_metadata?.kamar_nomor || undefined,
+          };
+
+          setCurrentUser(resolvedUser);
+          setIsAuthenticated(true);
+        } catch (err) {
+          console.error('Error fetching Supabase profile:', err);
+        }
+      } else if (event === 'SIGNED_OUT') {
+        setIsAuthenticated(false);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
@@ -714,13 +756,98 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
     showToast(`Selamat datang kembali, ${user.nama}!`, 'success');
   };
 
-  const loginWithCredentials = (identifier: string, _password?: string) => {
-    const trimmed = identifier.trim().toLowerCase();
-    if (!trimmed) {
-      return { success: false, error: 'Silakan masukkan nomor kamar, email, atau nomor HP' };
+  const signUpWithCredentials = async (
+    email: string,
+    pass: string,
+    data: {
+      nama: string;
+      no_hp: string;
+      role: 'PEMILIK' | 'ADMIN' | 'PENGHUNI';
+      kamar_nomor?: string;
+    }
+  ): Promise<{ success: boolean; error?: string }> => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { success: false, error: 'Format email tidak valid.' };
+    }
+    if (!pass || pass.length < 6) {
+      return { success: false, error: 'Password minimal 6 karakter untuk keamanan autentikasi.' };
+    }
+    if (!data.nama.trim()) {
+      return { success: false, error: 'Nama lengkap wajib diisi.' };
     }
 
-    // Check if it's a room number (e.g. "01", "1", "31", "58")
+    // Call Supabase Auth
+    const res = await registerWithEmail(cleanEmail, pass, data);
+    if (!res.success) {
+      return { success: false, error: res.error };
+    }
+
+    const newUser: User = {
+      id: res.user?.id || `usr_${Date.now()}`,
+      nama: data.nama.trim(),
+      email: cleanEmail,
+      role: data.role,
+      no_hp: data.no_hp.trim(),
+      kamar_nomor: data.kamar_nomor || undefined,
+    };
+
+    setUsers((prev) => {
+      const filtered = prev.filter((u) => u.email.toLowerCase() !== cleanEmail);
+      return [...filtered, newUser];
+    });
+
+    loginAsUser(newUser);
+    showToast(`Pendaftaran akun ${data.nama} berhasil!`, 'success');
+    return { success: true };
+  };
+
+  const loginWithCredentials = async (
+    identifier: string,
+    _password?: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    const trimmed = identifier.trim().toLowerCase();
+    if (!trimmed) {
+      return { success: false, error: 'Silakan masukkan email, nomor kamar, atau nomor HP' };
+    }
+
+    // 1. If Supabase is configured and identifier is an email, authenticate via Supabase Auth
+    if (isSupabaseConfigured && trimmed.includes('@') && _password) {
+      const sbRes = await loginWithEmail(trimmed, _password);
+      if (sbRes.success && sbRes.user) {
+        const userToLogin: User = {
+          id: sbRes.user.id,
+          nama: sbRes.profile?.nama || sbRes.user.user_metadata?.nama || trimmed.split('@')[0],
+          email: sbRes.user.email || trimmed,
+          role: (sbRes.profile?.role || sbRes.user.user_metadata?.role || 'PENGHUNI') as any,
+          no_hp: sbRes.profile?.no_hp || sbRes.user.user_metadata?.no_hp || '',
+          kamar_nomor: sbRes.profile?.kamar_nomor || sbRes.user.user_metadata?.kamar_nomor || undefined,
+        };
+        loginAsUser(userToLogin);
+        return { success: true };
+      } else if (sbRes.error && !sbRes.isNotConfigured) {
+        return { success: false, error: sbRes.error };
+      }
+    }
+
+    // 2. Predefined users check (Admin Rayhan Ramadhan & Pemilik Ibu Isnina)
+    const matchedUser = users.find(
+      (u) =>
+        u.email.toLowerCase() === trimmed ||
+        u.no_hp.replace(/\D/g, '') === trimmed.replace(/\D/g, '') ||
+        u.nama.toLowerCase().includes(trimmed)
+    );
+
+    if (matchedUser) {
+      // Validate password if provided
+      if (_password && _password.length < 4) {
+        return { success: false, error: 'Password minimal 4 karakter.' };
+      }
+      loginAsUser(matchedUser);
+      return { success: true };
+    }
+
+    // 3. Room number check (for residents assigned to a room)
     const cleanRoomNo = trimmed.replace(/\D/g, '').padStart(2, '0');
     const matchedRoom = rooms.find((r) => r.nomor === cleanRoomNo || r.nomor === trimmed);
 
@@ -728,13 +855,16 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const occInfo = getRoomOccupancy(matchedRoom.id);
       if (occInfo.count > 0 && occInfo.residents.length > 0) {
         const primaryRes = occInfo.residents[0];
+        if (_password && primaryRes.password && primaryRes.password !== _password) {
+          return { success: false, error: 'Password / PIN kamar tidak cocok.' };
+        }
         const existingUser = users.find((u) => u.kamar_nomor === matchedRoom.nomor);
         const userToLogin: User = existingUser || {
           id: `usr_${primaryRes.id}`,
           nama: primaryRes.nama || `Penghuni Kamar ${matchedRoom.nomor}`,
           email: primaryRes.email || `kamar${matchedRoom.nomor}@kostisnina.id`,
           role: 'PENGHUNI',
-          no_hp: primaryRes.no_hp || '+62800000000',
+          no_hp: primaryRes.no_hp || '',
           kamar_nomor: matchedRoom.nomor,
         };
         loginAsUser(userToLogin);
@@ -747,20 +877,7 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Check matching predefined users by email or phone
-    const matchedUser = users.find(
-      (u) =>
-        u.email.toLowerCase() === trimmed ||
-        u.no_hp.replace(/\D/g, '') === trimmed.replace(/\D/g, '') ||
-        u.nama.toLowerCase().includes(trimmed)
-    );
-
-    if (matchedUser) {
-      loginAsUser(matchedUser);
-      return { success: true };
-    }
-
-    // Check matching residents by email, phone, or name
+    // 4. Resident check by email, phone, or name
     const matchedResident = residents.find(
       (r) =>
         r.email?.toLowerCase() === trimmed ||
@@ -788,7 +905,7 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: true };
     }
 
-    // Check if there is a pending registration
+    // 5. Check pending approval
     const matchedPending = pendingApprovals.find(
       (p) =>
         p.email.toLowerCase() === trimmed ||
@@ -800,17 +917,18 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (matchedPending) {
       return {
         success: false,
-        error: `Pendaftaran atas nama ${matchedPending.nama} (Kamar ${matchedPending.target_room_nomor}) berstatus MENUNGGU PERSETUJUAN Ibu Kost. Akun akan aktif setelah diverifikasi pengelola.`,
+        error: `Pendaftaran atas nama ${matchedPending.nama} (Kamar ${matchedPending.target_room_nomor}) sedang MENUNGGU VERIFIKASI Pengelola. Akun akan aktif setelah disetujui.`,
       };
     }
 
     return {
       success: false,
-      error: 'Akun tidak ditemukan. Masukkan nomor kamar (mis: 01, 31), nomor HP, atau daftar akun baru.',
+      error: 'Akun tidak ditemukan. Silakan daftar akun baru dengan email dan password Anda.',
     };
   };
 
   const logout = () => {
+    signOutSupabase();
     setIsAuthenticated(false);
     showToast('Anda telah keluar dari sistem Kost Isnina.', 'info');
   };
@@ -827,7 +945,6 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setNotificationLogs([]);
     setPendingApprovals([]);
     setUsers(INITIAL_ADMIN_USERS);
-    // Restore physical rooms structure to clean rentable state
     setRooms(CLEAN_ROOMS);
     setWifiZones(INITIAL_WIFI_ZONES.map((z) => ({ ...z, status_override: null })));
     localStorage.setItem(STORAGE_KEY + '_residents', JSON.stringify([]));
@@ -838,41 +955,14 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem(STORAGE_KEY + '_pendingapprovals', JSON.stringify([]));
     localStorage.setItem(STORAGE_KEY + '_users', JSON.stringify(INITIAL_ADMIN_USERS));
     localStorage.setItem(STORAGE_KEY + '_rooms', JSON.stringify(CLEAN_ROOMS));
-    showToast('Mode Fresh Start Aktif: Seluruh data dummy telah dibersihkan! 58 kamar siap digunakan operasional nyata.', 'success');
-  };
-
-  const loadDemoData = () => {
-    setRooms(INITIAL_ROOMS);
-    setResidents(INITIAL_RESIDENTS);
-    setOccupancies(INITIAL_OCCUPANCIES);
-    setWifiZones(INITIAL_WIFI_ZONES);
-    setWifiReports(INITIAL_WIFI_REPORTS);
-    setDamageReports(INITIAL_DAMAGE_REPORTS);
-    setNotificationLogs(INITIAL_NOTIFICATION_LOGS);
-    setWhatsAppRecipients(INITIAL_WHATSAPP_RECIPIENTS);
-    setPendingApprovals(INITIAL_PENDING_APPROVALS);
-    setUsers(DEMO_USERS);
-    localStorage.setItem(STORAGE_KEY + '_rooms', JSON.stringify(INITIAL_ROOMS));
-    localStorage.setItem(STORAGE_KEY + '_residents', JSON.stringify(INITIAL_RESIDENTS));
-    localStorage.setItem(STORAGE_KEY + '_occupancies', JSON.stringify(INITIAL_OCCUPANCIES));
-    localStorage.setItem(STORAGE_KEY + '_wifireports', JSON.stringify(INITIAL_WIFI_REPORTS));
-    localStorage.setItem(STORAGE_KEY + '_damagereports', JSON.stringify(INITIAL_DAMAGE_REPORTS));
-    localStorage.setItem(STORAGE_KEY + '_notiflogs', JSON.stringify(INITIAL_NOTIFICATION_LOGS));
-    localStorage.setItem(STORAGE_KEY + '_warecipients', JSON.stringify(INITIAL_WHATSAPP_RECIPIENTS));
-    localStorage.setItem(STORAGE_KEY + '_pendingapprovals', JSON.stringify(INITIAL_PENDING_APPROVALS));
-    localStorage.setItem(STORAGE_KEY + '_users', JSON.stringify(DEMO_USERS));
-    showToast('Data simulasi demo (50+ mahasiswa & laporan uji coba) berhasil dimuat kembali.', 'info');
+    showToast('Basis data telah dibersihkan! 58 kamar siap digunakan operasional nyata.', 'success');
   };
 
   const resetAllData = () => {
-    if (isDemoModeConfigured) {
-      loadDemoData();
-    } else {
-      clearAllDummyData();
-    }
-    setCurrentUser(INITIAL_ADMIN_USERS[0]);
+    clearAllDummyData();
+    setCurrentUser(INITIAL_ADMIN_USERS[1]);
     setIsAuthenticated(false);
-    showToast('Semua data Kost Isnina telah di-reset ke pengaturan awal.', 'info');
+    showToast('Semua data Kost Isnina telah di-reset ke kondisi awal.', 'info');
   };
 
   return (
@@ -881,8 +971,10 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
         currentUser,
         setCurrentUser,
         isAuthenticated,
+        isSupabaseActive: isSupabaseConfigured,
         loginAsUser,
         loginWithCredentials,
+        signUpWithCredentials,
         logout,
         theme,
         setTheme,
@@ -922,7 +1014,6 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
         importInitialData,
         resetAllData,
         clearAllDummyData,
-        loadDemoData,
         getZoneStatus,
         getRoomOccupancy,
       }}

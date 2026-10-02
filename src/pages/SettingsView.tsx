@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
+  Database,
   Mail,
   MessageSquare,
   Moon,
@@ -10,12 +11,12 @@ import {
   Save,
   Send,
   Shield,
-  Sparkles,
   Sun,
   Trash2,
 } from 'lucide-react';
 import { useKost } from '../context/KostContext';
 import { WhatsAppRecipient } from '../types';
+import { getBrevoApiKey, getBrevoSenderEmail, sendBrevoEmail } from '../utils/brevo';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -24,11 +25,11 @@ export const SettingsView: React.FC = () => {
     notificationLogs,
     resetAllData,
     clearAllDummyData,
-    loadDemoData,
     residents,
     showToast,
     theme,
     toggleTheme,
+    isSupabaseActive,
   } = useKost();
 
   const [recipients, setRecipients] = useState<WhatsAppRecipient[]>(whatsAppRecipients);
@@ -36,10 +37,10 @@ export const SettingsView: React.FC = () => {
   const [newPhone, setNewPhone] = useState('628');
   const [newPeran, setNewPeran] = useState<'UTAMA' | 'CADANGAN'>('CADANGAN');
 
-  // Brevo state mock
-  const [brevoApiKey, setBrevoApiKey] = useState('xkeysib-demo-token-brevo-live');
-  const [brevoSenderEmail, setBrevoSenderEmail] = useState('notifikasi@kostisnina.id');
-  const [isBrevoConnected, setIsBrevoConnected] = useState(true);
+  // Brevo state
+  const [brevoApiKey, setBrevoApiKey] = useState(getBrevoApiKey());
+  const [brevoSenderEmail, setBrevoSenderEmail] = useState(getBrevoSenderEmail());
+  const [isSendingBrevo, setIsSendingBrevo] = useState(false);
 
   const handleSaveRecipients = () => {
     updateWhatsAppRecipients(recipients);
@@ -84,8 +85,33 @@ export const SettingsView: React.FC = () => {
     updateWhatsAppRecipients(updated);
   };
 
-  const handleTestBrevo = () => {
-    showToast('Tes email transaksional Brevo berhasil disimulasikan ke inbox pengelola!', 'success');
+  const handleSaveBrevo = () => {
+    localStorage.setItem('kost_brevo_api_key', brevoApiKey);
+    localStorage.setItem('kost_brevo_sender_email', brevoSenderEmail);
+    showToast('Konfigurasi Brevo berhasil disimpan!', 'success');
+  };
+
+  const handleTestBrevo = async () => {
+    setIsSendingBrevo(true);
+    try {
+      const res = await sendBrevoEmail({
+        to: [{ email: brevoSenderEmail || 'admin@kostisnina.id', name: 'Pengelola Kost Isnina' }],
+        subject: 'Uji Coba Notifikasi Email Kost Isnina',
+        htmlContent: '<p>Halo! Ini adalah email uji coba dari integrasi Brevo sistem Dashboard Kost Isnina.</p>',
+        apiKey: brevoApiKey,
+        senderEmail: brevoSenderEmail,
+      });
+
+      if (res.success) {
+        showToast('Tes email transaksional Brevo berhasil terkirim / tersimulasi!', 'success');
+      } else {
+        showToast(res.error || 'Gagal mengirim email tes Brevo', 'error');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Gagal mengirim email Brevo', 'error');
+    } finally {
+      setIsSendingBrevo(false);
+    }
   };
 
   return (
@@ -321,102 +347,99 @@ export const SettingsView: React.FC = () => {
 
         <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <span className="text-slate-500 dark:text-slate-400">
-            Pengirim email dienkapsulasi di balik antarmuka agar mudah disesuaikan ke penyedia lain.
+            Kunci API dapat disimpan di browser ini atau diatur permanen di variabel environment <code>VITE_BREVO_API_KEY</code>.
           </span>
-          <button
-            onClick={handleTestBrevo}
-            className="px-4 py-2 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
-          >
-            <Send className="w-3.5 h-3.5" />
-            Kirim Uji Coba Email
-          </button>
+          <div className="flex items-center gap-2 self-end sm:self-auto">
+            <button
+              onClick={handleSaveBrevo}
+              className="px-3.5 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-white rounded-xl font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              Simpan
+            </button>
+            <button
+              onClick={handleTestBrevo}
+              disabled={isSendingBrevo}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Send className="w-3.5 h-3.5" />
+              {isSendingBrevo ? 'Mengirim...' : 'Kirim Uji Coba'}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* DATABASE & OPERATIONAL MODE MANAGEMENT */}
+      {/* DATABASE & STORAGE STATUS */}
       <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              Manajemen Basis Data & Mode Operasional
+              <Database className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              Status Basis Data & Sinkronisasi
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Pilih mode penggunaan: Operasional Nyata (Fresh Start tanpa data dummy) atau Simulasi Demo
+              Kelola koneksi cloud Supabase dan pembersihan data operasional kost
             </p>
           </div>
           <span
             className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
-              residents.length === 0
-                ? 'text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-800'
-                : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800'
+              isSupabaseActive
+                ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800'
+                : 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 border-amber-200 dark:border-amber-800'
             }`}
           >
-            {residents.length === 0 ? 'Mode Fresh Start (Bersih)' : `Mode Demo (${residents.length} Penghuni)`}
+            {isSupabaseActive ? 'Supabase Cloud Terhubung' : 'Penyimpanan Lokal Aktif'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Option 1: Fresh Start */}
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 flex flex-col justify-between space-y-3">
             <div>
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  Mode Fresh Start (Operasional Nyata)
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  Kondisi Data Operasional
                 </span>
-                {residents.length === 0 && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-600 text-white">Aktif</span>
-                )}
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  {residents.length} Penghuni Terdaftar
+                </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Membersihkan seluruh penghuni dummy, penempatan kamar, laporan kerusakan, dan antrean simulasi. Seluruh 58 kamar fisik dan 11 zona WiFi tetap utuh dan siap digunakan di lapangan.
+                Sistem saat ini berada dalam kondisi murni operasional nyata (tanpa data simulasi dummy). Seluruh 58 kamar fisik dan 11 zona WiFi aktif siap digunakan.
               </p>
             </div>
             <button
               onClick={() => {
                 if (
                   window.confirm(
-                    'Konfirmasi Fresh Start: Seluruh data penghuni dummy dan laporan akan dibersihkan sehingga kamar berstatus kosong dan siap dipakai untuk kost nyata. Lanjutkan?'
+                    'Konfirmasi: Bersihkan seluruh data penghuni dan laporan transaksional? 58 kamar fisik akan dikosongkan dan siap digunakan operasional.'
                   )
                 ) {
                   clearAllDummyData();
                 }
               }}
-              className="w-full py-2 px-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full py-2 px-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              Aktifkan Fresh Start (Kosongkan Data Dummy)
+              Bersihkan Data Transaksional
             </button>
           </div>
 
-          {/* Option 2: Load Demo Simulation */}
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 flex flex-col justify-between space-y-3">
             <div>
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Mode Demo (Simulasi 50+ Mahasiswa)
+                  <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  Pengaturan Supabase Cloud
                 </span>
-                {residents.length > 0 && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Aktif</span>
-                )}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Mengisi kembali sistem dengan 50+ data mahasiswa UIN Jakarta, 11 zona WiFi, tiket kerusakan kamar mandi/AC, dan simulasi antrean pendaftaran untuk keperluan uji coba fitur.
+                Untuk menghubungkan ke PostgreSQL Supabase, masukkan <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> di file <code>.env</code> Anda, lalu jalankan skrip <code>supabase_schema.sql</code> di SQL Editor Supabase.
               </p>
             </div>
-            <button
-              onClick={() => {
-                if (window.confirm('Muat data simulasi demo (50+ mahasiswa & laporan uji coba)?')) {
-                  loadDemoData();
-                }
-              }}
-              className="w-full py-2 px-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Muat Ulang Data Demo Simulasi
-            </button>
+            <div className="text-[11px] text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 font-mono">
+              Status: {isSupabaseActive ? 'ONLINE (Database Siap)' : 'STANDBY (Menggunakan Local Storage)'}
+            </div>
           </div>
         </div>
       </div>
@@ -424,20 +447,20 @@ export const SettingsView: React.FC = () => {
       {/* DANGEROUS ZONE: FACTORY RESET */}
       <div className="p-5 bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs transition-colors">
         <div>
-          <h3 className="font-bold text-rose-900 dark:text-rose-200 text-sm">Reset ke Data Acuan Asli (58 Kamar)</h3>
+          <h3 className="font-bold text-rose-900 dark:text-rose-200 text-sm">Reset ke Kondisi Awal Bersih (58 Kamar)</h3>
           <p className="text-rose-700 dark:text-rose-300/80 mt-0.5">
-            Mengembalikan seluruh kamar (01–58), penghuni UIN Jakarta, 11 zona WiFi, dan laporan kerusakan ke kondisi awal PRD.
+            Mengembalikan seluruh kamar (01–58) ke status kosong dan akun pengelola utama siap pakai.
           </p>
         </div>
         <button
           onClick={() => {
-            if (window.confirm('Apakah Anda yakin ingin me-reset semua data ke pengaturan awal PRD?')) {
+            if (window.confirm('Apakah Anda yakin ingin me-reset semua data ke pengaturan awal?')) {
               resetAllData();
             }
           }}
           className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold shadow-xs transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
         >
-          Reset Data Pabrik
+          Reset Data Awal
         </button>
       </div>
     </div>

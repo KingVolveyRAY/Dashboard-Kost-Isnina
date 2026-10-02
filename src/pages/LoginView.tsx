@@ -3,73 +3,107 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
+  Database,
   Eye,
   EyeOff,
   Home,
-  Info,
-  KeyRound,
   Layers,
   Lock,
+  Mail,
   MessageCircle,
   Phone,
   Shield,
   ShieldCheck,
   Sparkles,
-  UserCheck,
+  User,
+  UserPlus,
   Users,
   Wifi,
-  Wrench,
-  Zap,
-  UserPlus,
-  RefreshCw,
 } from 'lucide-react';
 import { useKost } from '../context/KostContext';
 import { RegisterModal } from '../components/RegisterModal';
 
 export const LoginView: React.FC = () => {
   const {
-    users,
-    loginAsUser,
     loginWithCredentials,
-    rooms,
-    residents,
-    clearAllDummyData,
-    loadDemoData,
+    signUpWithCredentials,
+    isSupabaseActive,
   } = useKost();
 
-  const [activeRoleTab, setActiveRoleTab] = useState<'PENGHUNI' | 'PENGELOLA'>('PENGHUNI');
+  const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
+
+  // Login Form State
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // Register Form State
+  const [regNama, setRegNama] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regNoHp, setRegNoHp] = useState('628');
+  const [regRole, setRegRole] = useState<'PENGHUNI' | 'ADMIN'>('PENGHUNI');
+  const [regKamarNomor, setRegKamarNomor] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regConfirmPassword, setRegConfirmPassword] = useState('');
+  const [showRegPassword, setShowRegPassword] = useState(false);
+
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
-  const isFreshStart = residents.length === 0;
-
-  // Pre-configured demo users
-  const pemilikUser = users.find((u) => u.role === 'PEMILIK') || users[0];
-  const adminUser = users.find((u) => u.role === 'ADMIN') || users[1];
-  const farhanUser = users.find((u) => u.kamar_nomor === '01') || users[2];
-  const auliaUser = users.find((u) => u.kamar_nomor === '31') || users[3];
-
-  const handleFormLogin = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setSuccessMsg(null);
     setIsLoading(true);
 
-    setTimeout(() => {
-      const res = loginWithCredentials(identifier, password);
-      setIsLoading(false);
+    try {
+      const res = await loginWithCredentials(identifier, password);
       if (!res.success) {
-        setErrorMsg(res.error || 'Login gagal. Periksa kembali data Anda.');
+        setErrorMsg(res.error || 'Login gagal. Periksa kembali email/nomor kamar dan password Anda.');
       }
-    }, 250);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Terjadi kesalahan sistem saat login.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleDemoLogin = (user: typeof users[0]) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setErrorMsg(null);
-    loginAsUser(user);
+    setSuccessMsg(null);
+
+    if (regPassword !== regConfirmPassword) {
+      setErrorMsg('Konfirmasi password tidak cocok dengan password yang dimasukkan.');
+      return;
+    }
+
+    if (regPassword.length < 6) {
+      setErrorMsg('Password wajib minimal 6 karakter.');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const res = await signUpWithCredentials(regEmail, regPassword, {
+        nama: regNama,
+        no_hp: regNoHp,
+        role: regRole,
+        kamar_nomor: regRole === 'PENGHUNI' && regKamarNomor ? regKamarNomor.padStart(2, '0') : undefined,
+      });
+
+      if (!res.success) {
+        setErrorMsg(res.error || 'Gagal mendaftar akun baru.');
+      } else {
+        setSuccessMsg('Pendaftaran berhasil! Akun Anda kini aktif.');
+      }
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Terjadi kendala saat registrasi akun.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -97,17 +131,24 @@ export const LoginView: React.FC = () => {
           </div>
 
           <div className="hidden sm:flex items-center gap-3 text-xs text-slate-400">
-            <span className="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/60">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Sistem Aktif 58 Kamar
-            </span>
+            {isSupabaseActive ? (
+              <span className="flex items-center gap-1.5 bg-emerald-950/70 text-emerald-300 px-3 py-1 rounded-full border border-emerald-800/60">
+                <Database className="w-3.5 h-3.5 text-emerald-400" />
+                Cloud Supabase Aktif
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full border border-slate-700/60">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                Sistem Terpadu 58 Kamar
+              </span>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Main Login Workspace */}
+      {/* Main Auth Workspace */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 z-10 flex flex-col lg:flex-row items-center justify-center gap-10">
-        {/* Left Column: Kost Information & Features Overview */}
+        {/* Left Column: Kost Information */}
         <div className="w-full lg:w-1/2 space-y-6 text-left">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
@@ -122,11 +163,11 @@ export const LoginView: React.FC = () => {
               </span>
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg">
-              Hunian mahasiswa & mahasiswi strategis dekat kampus UIN Jakarta. Dilengkapi fasilitas modern, monitoring okupansi, 11 zona WiFi, dan notifikasi kerusakan instan ke WhatsApp Ibu Kost.
+              Sistem informasi manajemen hunian mahasiswa UIN Syarif Hidayatullah Jakarta. Monitoring 58 kamar, 11 zona WiFi router terisolir, dan notifikasi pelaporan fasilitas langsung ke pengelola.
             </p>
           </div>
 
-          {/* Quick Metrics Badges */}
+          {/* Quick Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
             <div className="p-3 bg-slate-800/60 backdrop-blur-xs rounded-xl border border-slate-700/50">
               <div className="flex items-center gap-2 text-emerald-400 mb-1">
@@ -139,61 +180,48 @@ export const LoginView: React.FC = () => {
             <div className="p-3 bg-slate-800/60 backdrop-blur-xs rounded-xl border border-slate-700/50">
               <div className="flex items-center gap-2 text-cyan-400 mb-1">
                 <Wifi className="w-4 h-4" />
-                <span className="text-xs font-bold uppercase">11 Zona WiFi</span>
+                <span className="text-xs font-bold uppercase">11 Router WiFi</span>
               </div>
-              <p className="text-[11px] text-slate-400">Router terisolir per lantai & gedung</p>
+              <p className="text-[11px] text-slate-400">Terisolasi per lantai dan gedung</p>
             </div>
 
             <div className="p-3 bg-slate-800/60 backdrop-blur-xs rounded-xl border border-slate-700/50 col-span-2 sm:col-span-1">
               <div className="flex items-center gap-2 text-purple-400 mb-1">
                 <MessageCircle className="w-4 h-4" />
-                <span className="text-xs font-bold uppercase">WhatsApp Bot</span>
+                <span className="text-xs font-bold uppercase">WhatsApp Auto</span>
               </div>
-              <p className="text-[11px] text-slate-400">Laporan otomatis diteruskan &lt; 1 menit</p>
+              <p className="text-[11px] text-slate-400">Diteruskan instan ke WhatsApp pengelola</p>
             </div>
           </div>
 
-          {/* Highlight Cards */}
+          {/* Info cards */}
           <div className="space-y-2 pt-1 text-xs text-slate-300">
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <span>
-                <strong>Penghuni Kost:</strong> Akses nomor token meter PLN, lapor gangguan WiFi, dan lapor kerusakan sarana kamar via WhatsApp.
+                <strong>Penghuni Kost:</strong> Lapor kerusakan fasilitas kamar, pantau status tiket, cek nomor meter PLN, dan lapor kendala WiFi.
               </span>
             </div>
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <span>
-                <strong>Ibu Kost & Admin:</strong> Kontrol penuh denah 58 kamar, penetapan penghuni, pemantauan router WiFi, dan pengaturan biaya perbaikan.
+                <strong>Pengelola (Ibu Kost & Admin):</strong> Kelola alokasi kamar sewa, data penghuni, penetapan biaya servis, dan pemantauan router.
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Interactive Login Box */}
+        {/* Right Column: Authentication Card */}
         <div className="w-full lg:w-1/2 max-w-md">
-          <div className="bg-slate-950/80 backdrop-blur-xl rounded-3xl border border-slate-800 shadow-2xl p-6 sm:p-8 space-y-6">
-            {/* Fresh Start Notice if active */}
-            {isFreshStart && (
-              <div className="p-3 bg-blue-950/70 border border-blue-800/80 rounded-2xl text-blue-200 text-xs space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-blue-300">
-                  <CheckCircle2 className="w-4 h-4 text-blue-400" />
-                  Mode Fresh Start Aktif (Data Bersih)
-                </div>
-                <p className="text-[11px] text-blue-200/80">
-                  Seluruh kamar berstatus kosong tanpa data dummy. Masuk sebagai Ibu Kost / Admin untuk konfigurasi, atau gunakan tombol di bawah untuk mendaftarkan calon penghuni.
-                </p>
-              </div>
-            )}
-
-            {/* Calon Penghuni Kost Baru CTA */}
+          <div className="bg-slate-950/80 backdrop-blur-xl rounded-3xl border border-slate-800 shadow-2xl p-6 sm:p-8 space-y-5">
+            {/* Calon Penghuni Sewa Kamar CTA */}
             <div className="p-3.5 bg-gradient-to-r from-emerald-950/70 via-teal-950/70 to-slate-900 border border-emerald-500/40 rounded-2xl flex items-center justify-between gap-3 text-xs shadow-md">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                  <p className="font-bold text-emerald-300">Calon Penghuni Kost Baru?</p>
+                  <p className="font-bold text-emerald-300">Calon Penghuni Baru?</p>
                 </div>
-                <p className="text-[11px] text-slate-400">Pilih kamar kosong & daftar sewa online</p>
+                <p className="text-[11px] text-slate-400">Pilih kamar kosong & booking sewa online</p>
               </div>
               <button
                 type="button"
@@ -205,55 +233,44 @@ export const LoginView: React.FC = () => {
               </button>
             </div>
 
-            {/* Header Tabs: Penghuni vs Pengelola */}
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Pilih Kategori Masuk
-                </span>
-                <span className="text-[11px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/50">
-                  Portal Resmi
-                </span>
-              </div>
+            {/* Auth Mode Toggle Tabs (Masuk vs Daftar) */}
+            <div className="grid grid-cols-2 p-1 bg-slate-900 rounded-xl border border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('LOGIN');
+                  setErrorMsg(null);
+                  setSuccessMsg(null);
+                }}
+                className={`py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  authMode === 'LOGIN'
+                    ? 'bg-emerald-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Lock className="w-3.5 h-3.5" />
+                Masuk ke Akun
+              </button>
 
-              <div className="grid grid-cols-2 p-1 bg-slate-900 rounded-xl border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveRoleTab('PENGHUNI');
-                    setErrorMsg(null);
-                    setIdentifier('01');
-                  }}
-                  className={`py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    activeRoleTab === 'PENGHUNI'
-                      ? 'bg-emerald-600 text-white shadow-md'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  Penghuni Kost
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveRoleTab('PENGELOLA');
-                    setErrorMsg(null);
-                    setIdentifier('isnina.owner@kostisnina.id');
-                  }}
-                  className={`py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    activeRoleTab === 'PENGELOLA'
-                      ? 'bg-purple-600 text-white shadow-md'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Ibu Kost / Admin
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('REGISTER');
+                  setErrorMsg(null);
+                  setSuccessMsg(null);
+                }}
+                className={`py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  authMode === 'REGISTER'
+                    ? 'bg-emerald-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                Daftar Akun Baru
+              </button>
             </div>
 
-            {/* Error Message if any */}
+            {/* Alert / Notifications */}
             {errorMsg && (
               <div className="p-3 bg-rose-950/70 border border-rose-800/80 rounded-xl text-rose-200 text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
                 <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
@@ -261,234 +278,240 @@ export const LoginView: React.FC = () => {
               </div>
             )}
 
-            {/* Login Form */}
-            <form onSubmit={handleFormLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  {activeRoleTab === 'PENGHUNI'
-                    ? 'Nomor Kamar / WhatsApp / Email'
-                    : 'Email Akun Pengelola / Nomor HP'}
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder={
-                      activeRoleTab === 'PENGHUNI'
-                        ? 'Contoh: 01, 31, atau no WhatsApp'
-                        : 'Contoh: isnina.owner@kostisnina.id'
-                    }
-                    className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 pl-3.5 pr-10 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
-                    required
-                  />
-                  <div className="absolute right-3 top-2.5 text-slate-500">
-                    {activeRoleTab === 'PENGHUNI' ? (
-                      <Home className="w-4 h-4" />
-                    ) : (
-                      <Shield className="w-4 h-4" />
-                    )}
-                  </div>
-                </div>
-                {activeRoleTab === 'PENGHUNI' && (
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Cukup ketik nomor kamar Anda (mis: <span className="text-emerald-400 font-mono font-bold cursor-pointer hover:underline" onClick={() => setIdentifier('01')}>01</span> atau <span className="text-emerald-400 font-mono font-bold cursor-pointer hover:underline" onClick={() => setIdentifier('31')}>31</span>)
-                  </p>
-                )}
+            {successMsg && (
+              <div className="p-3 bg-emerald-950/70 border border-emerald-800/80 rounded-xl text-emerald-200 text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <p className="leading-relaxed">{successMsg}</p>
               </div>
+            )}
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    PIN / Password Akses
+            {/* ===================== TAB 1: FORM LOGIN ===================== */}
+            {authMode === 'LOGIN' && (
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Email / Nomor Kamar / No. WhatsApp
                   </label>
-                  <span className="text-[10px] text-slate-400">
-                    Default demo: <strong>123456</strong>
-                  </span>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      placeholder="Contoh: rayhanramadan402@gmail.com atau kamar 01"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 pl-3.5 pr-10 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
+                      required
+                    />
+                    <div className="absolute right-3 top-2.5 text-slate-500">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Gunakan email terdaftar atau nomor kamar Anda untuk masuk.
+                  </p>
                 </div>
-                <div className="relative">
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      Password Akun
+                    </label>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Masukkan password akun Anda"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 pl-3.5 pr-10 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-200 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isLoading ? (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span>Masuk ke Sistem</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </button>
+
+                {/* Helper info for Admin */}
+                <div className="p-3 bg-slate-900/80 border border-slate-800 rounded-xl text-[11px] text-slate-400 space-y-1">
+                  <p className="font-semibold text-slate-300">Informasi Akses Awal:</p>
+                  <p>• Admin: <span className="text-emerald-400 font-mono">rayhanramadan402@gmail.com</span></p>
+                  <p>• Pemilik: <span className="text-emerald-400 font-mono">isnina.owner@kostisnina.id</span></p>
+                  <p>• Password bawaan: <span className="text-slate-200 font-mono">123456</span></p>
+                </div>
+              </form>
+            )}
+
+            {/* ===================== TAB 2: FORM REGISTER ===================== */}
+            {authMode === 'REGISTER' && (
+              <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Nama Lengkap
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={regNama}
+                      onChange={(e) => setRegNama(e.target.value)}
+                      placeholder="Nama lengkap Anda"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pl-9 text-xs text-white placeholder:text-slate-500 outline-none"
+                      required
+                    />
+                    <div className="absolute left-3 top-2.5 text-slate-500">
+                      <User className="w-4 h-4" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Alamat Email (Untuk Login)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      placeholder="nama@email.com"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pl-9 text-xs text-white placeholder:text-slate-500 outline-none"
+                      required
+                    />
+                    <div className="absolute left-3 top-2.5 text-slate-500">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                      No. WhatsApp
+                    </label>
+                    <input
+                      type="text"
+                      value={regNoHp}
+                      onChange={(e) => setRegNoHp(e.target.value)}
+                      placeholder="628xxxxxxxxxx"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 outline-none"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                      Peran Akun
+                    </label>
+                    <select
+                      value={regRole}
+                      onChange={(e) => setRegRole(e.target.value as any)}
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white outline-none"
+                    >
+                      <option value="PENGHUNI">Penghuni Kost</option>
+                      <option value="ADMIN">Admin Pengelola</option>
+                    </select>
+                  </div>
+                </div>
+
+                {regRole === 'PENGHUNI' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                      Nomor Kamar yang Disewa (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      value={regKamarNomor}
+                      onChange={(e) => setRegKamarNomor(e.target.value)}
+                      placeholder="Contoh: 01, 15, 31"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 outline-none"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Password (Min. 6 Karakter)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showRegPassword ? 'text' : 'password'}
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      placeholder="Buat password akun Anda"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pr-9 text-xs text-white placeholder:text-slate-500 outline-none"
+                      required
+                      minLength={6}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegPassword(!showRegPassword)}
+                      className="absolute right-3 top-2 text-slate-400 hover:text-slate-200 cursor-pointer"
+                    >
+                      {showRegPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Konfirmasi Password
+                  </label>
                   <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan PIN atau password Anda"
-                    className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 pl-3.5 pr-10 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
+                    type={showRegPassword ? 'text' : 'password'}
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    placeholder="Ulangi password"
+                    className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 outline-none"
+                    required
+                    minLength={6}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-200 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
                 </div>
-              </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  activeRoleTab === 'PENGHUNI'
-                    ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-950/50'
-                    : 'bg-purple-600 hover:bg-purple-500 shadow-purple-950/50'
-                }`}
-              >
-                {isLoading ? (
-                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>
-                      Masuk ke Dashboard {activeRoleTab === 'PENGHUNI' ? 'Penghuni' : 'Pengelola'}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </>
-                )}
-              </button>
-            </form>
-
-            {/* Quick 1-Click Demo Profiles */}
-            <div className="pt-4 border-t border-slate-800/80 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-400 flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-amber-400" />
-                  Masuk Cepat Demo (1-Klik)
-                </span>
-                <span className="text-[10px] text-slate-400">Tanpa ketik</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                {/* 1. Ibu Kost */}
                 <button
-                  type="button"
-                  onClick={() => handleDemoLogin(pemilikUser)}
-                  className="p-2.5 bg-slate-900/90 hover:bg-purple-950/50 border border-slate-800 hover:border-purple-600/50 rounded-xl text-left transition-all cursor-pointer group"
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-purple-400 uppercase">Pemilik</span>
-                    <span className="text-slate-400 group-hover:text-purple-400">→</span>
-                  </div>
-                  <p className="font-bold text-white text-xs mt-0.5 truncate">Ibu Hj. Isnina</p>
-                  <p className="text-[10px] text-slate-400 truncate">Owner Kost 58 Kamar</p>
+                  {isLoading ? (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span>Daftar Akun dengan Email</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </>
+                  )}
                 </button>
-
-                {/* 2. Admin Pengelola */}
-                <button
-                  type="button"
-                  onClick={() => handleDemoLogin(adminUser)}
-                  className="p-2.5 bg-slate-900/90 hover:bg-blue-950/50 border border-slate-800 hover:border-blue-600/50 rounded-xl text-left transition-all cursor-pointer group"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-blue-400 uppercase">Admin</span>
-                    <span className="text-slate-400 group-hover:text-blue-400">→</span>
-                  </div>
-                  <p className="font-bold text-white text-xs mt-0.5 truncate">Budi Santoso</p>
-                  <p className="text-[10px] text-slate-400 truncate">Pengelola Lapangan</p>
-                </button>
-
-                {/* 3 & 4. Only show mock student logins when not in Fresh Start mode */}
-                {!isFreshStart && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleDemoLogin(farhanUser)}
-                      className="p-2.5 bg-slate-900/90 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-600/50 rounded-xl text-left transition-all cursor-pointer group"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-emerald-400 uppercase">Putra</span>
-                        <span className="text-slate-400 group-hover:text-emerald-400">→</span>
-                      </div>
-                      <p className="font-bold text-white text-xs mt-0.5 truncate">Farhan Maulana</p>
-                      <p className="text-[10px] text-slate-400 truncate">Kamar 01 (Gedung A Lt 1)</p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDemoLogin(auliaUser)}
-                      className="p-2.5 bg-slate-900/90 hover:bg-teal-950/50 border border-slate-800 hover:border-teal-600/50 rounded-xl text-left transition-all cursor-pointer group"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-teal-400 uppercase">Putri</span>
-                        <span className="text-slate-400 group-hover:text-teal-400">→</span>
-                      </div>
-                      <p className="font-bold text-white text-xs mt-0.5 truncate">Aulia Rahmawati</p>
-                      <p className="text-[10px] text-slate-400 truncate">Kamar 31 (Gedung D Lt 1)</p>
-                    </button>
-                  </>
-                )}
-              </div>
-              {isFreshStart && (
-                <p className="text-[10.5px] text-slate-400 text-center pt-0.5">
-                  Operasional nyata aktif (58 kamar siap disewa). Penghuni baru login menggunakan nomor kamar setelah terdaftar.
-                </p>
-              )}
-            </div>
-
-            {/* Operational Mode Quick Switcher (Fresh Start vs Demo Data) */}
-            <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="text-slate-400 font-semibold flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
-                  Mode Data Sistem
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                    isFreshStart
-                      ? 'bg-blue-900/60 text-blue-300 border border-blue-700/60'
-                      : 'bg-emerald-900/60 text-emerald-300 border border-emerald-700/60'
-                  }`}
-                >
-                  {isFreshStart ? 'Fresh Start (Bersih)' : 'Demo Simulasi (50+)'}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm('Aktifkan Mode Fresh Start: Seluruh data dummy penghuni & laporan akan dibersihkan agar website siap dipakai normal?')) {
-                      clearAllDummyData();
-                    }
-                  }}
-                  className={`py-1.5 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                    isFreshStart
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                  }`}
-                  title="Bersihkan semua data dummy penghuni & laporan"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>Fresh Start (Bersih)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm('Muat kembali data demo simulasi (50+ mahasiswa & laporan)?')) {
-                      loadDemoData();
-                    }
-                  }}
-                  className={`py-1.5 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                    !isFreshStart
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                  }`}
-                  title="Muat data simulasi uji coba"
-                >
-                  <Sparkles className="w-3 h-3" />
-                  <span>Muat Data Demo</span>
-                </button>
-              </div>
-            </div>
+              </form>
+            )}
 
             {/* Help / WhatsApp Contact */}
-            <div className="pt-2 text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+            <div className="pt-2 text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5 border-t border-slate-800/80">
               <Phone className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Butuh bantuan akses? Hubungi Ibu Kost di</span>
+              <span>Butuh bantuan akses? Hubungi Admin Rayhan di</span>
               <a
-                href="https://wa.me/6281298765432"
+                href="https://wa.me/6285776418145"
                 target="_blank"
                 rel="noreferrer"
                 className="text-emerald-400 font-semibold hover:underline"
               >
-                +62 812-9876-5432
+                +62 857-7641-8145
               </a>
             </div>
           </div>
@@ -506,7 +529,7 @@ export const LoginView: React.FC = () => {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
           <p>© 2026 Kost Isnina UIN Syarif Hidayatullah Jakarta · Seluruh Hak Cipta Dilindungi</p>
           <p className="text-slate-400 font-mono text-[11px]">
-            58 Kamar · 11 Router WiFi · Notifikasi Otomatis WhatsApp
+            Admin: Muhammad Rayhan Ramadhan · 58 Kamar · 11 Router WiFi
           </p>
         </div>
       </footer>
