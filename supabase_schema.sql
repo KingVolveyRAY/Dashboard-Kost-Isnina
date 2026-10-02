@@ -172,70 +172,70 @@ on conflict (id) do nothing;
 insert into public.rooms (id, nomor, block_code, gedung, lantai, wifi_zone_id, tipe, kapasitas, status_manual, nomor_meter_listrik, keterangan)
 values
   -- Gedung A & B Lt 1
-  ('rm_01', '01', 'AB', 'A', 1, 'AB_LT1', 'AC', 2, null, '1420556601', null),
-  ('rm_02', '02', 'AB', 'A', 1, 'AB_LT1', 'AC', 2, null, '1420556602', null),
-  ('rm_03', '03', 'AB', 'A', 1, 'AB_LT1', 'NON_AC', 2, null, '1420556603', null),
-  ('rm_04', '04', 'AB', 'A', 1, 'AB_LT1', 'AC', 2, null, '1420556604', null),
-  ('rm_05', '05', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, '1420556605', null),
-  ('rm_06', '06', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, '1420556606', null),
-  ('rm_07', '07', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, '1420556607', null),
-  ('rm_08', '08', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, '1420556608', null),
+  ('rm_01', '01', 'AB', 'A', 1, 'AB_LT1', 'AC', 2, null, null, null),
+  ('rm_02', '02', 'AB', 'A', 1, 'AB_LT1', 'AC', 2, null, null, null),
+  ('rm_03', '03', 'AB', 'A', 1, 'AB_LT1', 'NON_AC', 2, null, null, null),
+  ('rm_04', '04', 'AB', 'A', 1, 'AB_LT1', 'AC', 2, null, null, null),
+  ('rm_05', '05', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, null, null),
+  ('rm_06', '06', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, null, null),
+  ('rm_07', '07', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, null, null),
+  ('rm_08', '08', 'AB', 'B', 1, 'AB_LT1', 'AC', 2, null, null, null),
   -- Gedung A & B Lt 2
-  ('rm_09', '09', 'AB', 'A', 2, 'AB_LT2', 'NON_AC', 2, null, '1420556609', null),
-  ('rm_10', '10', 'AB', 'A', 2, 'AB_LT2', 'NON_AC', 2, null, '1420556610', null),
-  ('rm_11', '11', 'AB', 'A', 2, 'AB_LT2', 'AC', 2, null, '1420556611', null),
-  ('rm_12', '12', 'AB', 'A', 2, 'AB_LT2', 'NON_AC', 2, null, '1420556612', null),
-  ('rm_13', '13', 'AB', 'B', 2, 'AB_LT2', 'AC', 2, null, '1420556613', null),
-  ('rm_14', '14', 'AB', 'B', 2, 'AB_LT2', 'NON_AC', 2, null, '1420556614', null),
-  ('rm_15', '15', 'AB', 'B', 2, 'AB_LT2', 'AC', 2, null, '1420556615', null),
-  ('rm_16', '16', 'AB', 'B', 2, 'AB_LT2', 'AC', 2, null, '1420556616', null),
+  ('rm_09', '09', 'AB', 'A', 2, 'AB_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_10', '10', 'AB', 'A', 2, 'AB_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_11', '11', 'AB', 'A', 2, 'AB_LT2', 'AC', 2, null, null, null),
+  ('rm_12', '12', 'AB', 'A', 2, 'AB_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_13', '13', 'AB', 'B', 2, 'AB_LT2', 'AC', 2, null, null, null),
+  ('rm_14', '14', 'AB', 'B', 2, 'AB_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_15', '15', 'AB', 'B', 2, 'AB_LT2', 'AC', 2, null, null, null),
+  ('rm_16', '16', 'AB', 'B', 2, 'AB_LT2', 'AC', 2, null, null, null),
   -- Gedung A & B Lt 3
-  ('rm_17', '17', 'AB', 'A', 3, 'AB_LT3', 'NON_AC', 2, null, '1420556617', null),
-  ('rm_18', '18', 'AB', 'A', 3, 'AB_LT3', 'AC', 2, null, '1420556618', null),
-  ('rm_19', '19', 'AB', 'A', 3, 'AB_LT3', 'NON_AC', 2, null, '1420556619', null),
-  ('rm_20', '20', 'AB', 'A', 3, 'AB_LT3', 'NON_AC', 2, null, '1420556620', null),
-  ('rm_21', '21', 'AB', 'B', 3, 'AB_LT3', 'NON_AC', 2, null, '1420556621', null),
-  ('rm_22', '22', 'AB', 'B', 3, 'AB_LT3', 'AC', 2, null, '1420556622', null),
-  ('rm_23', '23', 'AB', 'B', 3, 'AB_LT3', 'NON_AC', 2, null, '1420556623', null),
-  ('rm_24', '24', 'AB', 'B', 3, 'AB_LT3', 'NON_AC', 2, null, '1420556624', null),
+  ('rm_17', '17', 'AB', 'A', 3, 'AB_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_18', '18', 'AB', 'A', 3, 'AB_LT3', 'AC', 2, null, null, null),
+  ('rm_19', '19', 'AB', 'A', 3, 'AB_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_20', '20', 'AB', 'A', 3, 'AB_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_21', '21', 'AB', 'B', 3, 'AB_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_22', '22', 'AB', 'B', 3, 'AB_LT3', 'AC', 2, null, null, null),
+  ('rm_23', '23', 'AB', 'B', 3, 'AB_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_24', '24', 'AB', 'B', 3, 'AB_LT3', 'NON_AC', 2, null, null, null),
   -- Gedung C
-  ('rm_25', '25', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, '1420556625', null),
-  ('rm_26', '26', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, '1420556626', null),
-  ('rm_27', '27', 'C', null, null, 'C_ALL', 'AC', 2, null, '1420556627', null),
+  ('rm_25', '25', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, null, null),
+  ('rm_26', '26', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, null, null),
+  ('rm_27', '27', 'C', null, null, 'C_ALL', 'AC', 2, null, null, null),
   ('rm_28', '28', 'C', null, null, 'C_ALL', 'NON_AC', 0, 'NON_SEWA', null, 'Kamar Satpam (Fasilitas Keamanan - Non-Sewa)'),
-  ('rm_29', '29', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, '1420556629', null),
-  ('rm_30', '30', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, '1420556630', null),
-  ('rm_46', '46', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, '1420556646', null),
-  ('rm_47', '47', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, '1420556647', null),
+  ('rm_29', '29', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, null, null),
+  ('rm_30', '30', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, null, null),
+  ('rm_46', '46', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, null, null),
+  ('rm_47', '47', 'C', null, null, 'C_ALL', 'NON_AC', 2, null, null, null),
   -- Gedung D
-  ('rm_31', '31', 'D', null, 1, 'D_LT1', 'AC', 2, null, '1420556631', null),
-  ('rm_32', '32', 'D', null, 1, 'D_LT1', 'NON_AC', 2, null, '1420556632', null),
-  ('rm_33', '33', 'D', null, 1, 'D_LT1', 'NON_AC', 2, null, '1420556633', null),
-  ('rm_34', '34', 'D', null, 1, 'D_LT1', 'NON_AC', 2, null, '1420556634', null),
-  ('rm_35', '35', 'D', null, 1, 'D_LT1', 'AC', 2, null, '1420556635', null),
-  ('rm_36', '36', 'D', null, 2, 'D_LT2', 'AC', 2, null, '1420556636', null),
-  ('rm_37', '37', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, '1420556637', null),
-  ('rm_38', '38', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, '1420556638', null),
-  ('rm_39', '39', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, '1420556639', null),
-  ('rm_40', '40', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, '1420556640', null),
-  ('rm_41', '41', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, '1420556641', null),
-  ('rm_42', '42', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, '1420556642', null),
-  ('rm_43', '43', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, '1420556643', null),
-  ('rm_44', '44', 'D', null, 3, 'D_LT3', 'AC', 2, null, '1420556644', null),
-  ('rm_45', '45', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, '1420556645', null),
+  ('rm_31', '31', 'D', null, 1, 'D_LT1', 'AC', 2, null, null, null),
+  ('rm_32', '32', 'D', null, 1, 'D_LT1', 'NON_AC', 2, null, null, null),
+  ('rm_33', '33', 'D', null, 1, 'D_LT1', 'NON_AC', 2, null, null, null),
+  ('rm_34', '34', 'D', null, 1, 'D_LT1', 'NON_AC', 2, null, null, null),
+  ('rm_35', '35', 'D', null, 1, 'D_LT1', 'AC', 2, null, null, null),
+  ('rm_36', '36', 'D', null, 2, 'D_LT2', 'AC', 2, null, null, null),
+  ('rm_37', '37', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_38', '38', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_39', '39', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_40', '40', 'D', null, 2, 'D_LT2', 'NON_AC', 2, null, null, null),
+  ('rm_41', '41', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_42', '42', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_43', '43', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, null, null),
+  ('rm_44', '44', 'D', null, 3, 'D_LT3', 'AC', 2, null, null, null),
+  ('rm_45', '45', 'D', null, 3, 'D_LT3', 'NON_AC', 2, null, null, null),
   -- Gedung E
-  ('rm_48', '48', 'E', null, 1, 'E_LT1', 'AC', 2, null, '1420556648', null),
-  ('rm_49', '49', 'E', null, 1, 'E_LT1', 'AC', 2, null, '1420556649', null),
-  ('rm_50', '50', 'E', null, 1, 'E_LT1', 'AC', 2, null, '1420556650', null),
-  ('rm_51', '51', 'E', null, 2, 'E_LT2', 'AC', 2, null, '1420556651', null),
-  ('rm_52', '52', 'E', null, 2, 'E_LT2', 'AC', 2, null, '1420556652', null),
-  ('rm_53', '53', 'E', null, 2, 'E_LT2', 'AC', 2, null, '1420556653', null),
-  ('rm_54', '54', 'E', null, 3, 'E_LT3', 'AC', 2, null, '1420556654', null),
-  ('rm_55', '55', 'E', null, 3, 'E_LT3', 'AC', 2, null, '1420556655', null),
-  ('rm_56', '56', 'E', null, 3, 'E_LT3', 'NON_AC', 2, null, '1420556656', null),
+  ('rm_48', '48', 'E', null, 1, 'E_LT1', 'AC', 2, null, null, null),
+  ('rm_49', '49', 'E', null, 1, 'E_LT1', 'AC', 2, null, null, null),
+  ('rm_50', '50', 'E', null, 1, 'E_LT1', 'AC', 2, null, null, null),
+  ('rm_51', '51', 'E', null, 2, 'E_LT2', 'AC', 2, null, null, null),
+  ('rm_52', '52', 'E', null, 2, 'E_LT2', 'AC', 2, null, null, null),
+  ('rm_53', '53', 'E', null, 2, 'E_LT2', 'AC', 2, null, null, null),
+  ('rm_54', '54', 'E', null, 3, 'E_LT3', 'AC', 2, null, null, null),
+  ('rm_55', '55', 'E', null, 3, 'E_LT3', 'AC', 2, null, null, null),
+  ('rm_56', '56', 'E', null, 3, 'E_LT3', 'NON_AC', 2, null, null, null),
   -- Paviliun Suites
-  ('rm_57', '57', 'PAV', null, null, 'PAV', 'NON_AC', 3, null, '1420556657', null),
-  ('rm_58', '58', 'PAV', null, null, 'PAV', 'NON_AC', 3, null, '1420556658', null)
+  ('rm_57', '57', 'PAV', null, null, 'PAV', 'NON_AC', 3, null, null, null),
+  ('rm_58', '58', 'PAV', null, null, 'PAV', 'NON_AC', 3, null, null, null)
 on conflict (id) do nothing;
 
 -- 12. ENABLE ROW LEVEL SECURITY (RLS)
@@ -248,26 +248,54 @@ alter table public.wifi_reports enable row level security;
 alter table public.damage_reports enable row level security;
 alter table public.pending_approvals enable row level security;
 
--- Policies: Read-access untuk publik/user terautentikasi
+-- Policies: Read-access untuk publik/user terautentikasi (Idempotent: drop if exists sebelum create)
+drop policy if exists "Allow public read rooms" on public.rooms;
 create policy "Allow public read rooms" on public.rooms for select using (true);
+
+drop policy if exists "Allow public read wifi_zones" on public.wifi_zones;
 create policy "Allow public read wifi_zones" on public.wifi_zones for select using (true);
+
+drop policy if exists "Allow all users read profiles" on public.profiles;
 create policy "Allow all users read profiles" on public.profiles for select using (true);
+
+drop policy if exists "Allow users update own profile" on public.profiles;
 create policy "Allow users update own profile" on public.profiles for update using (auth.uid() = id);
 
+drop policy if exists "Allow authenticated read residents" on public.residents;
 create policy "Allow authenticated read residents" on public.residents for select using (true);
+
+drop policy if exists "Allow authenticated write residents" on public.residents;
 create policy "Allow authenticated write residents" on public.residents for all using (true);
 
+drop policy if exists "Allow authenticated read occupancies" on public.occupancies;
 create policy "Allow authenticated read occupancies" on public.occupancies for select using (true);
+
+drop policy if exists "Allow authenticated write occupancies" on public.occupancies;
 create policy "Allow authenticated write occupancies" on public.occupancies for all using (true);
 
+drop policy if exists "Allow all read wifi_reports" on public.wifi_reports;
 create policy "Allow all read wifi_reports" on public.wifi_reports for select using (true);
+
+drop policy if exists "Allow all create wifi_reports" on public.wifi_reports;
 create policy "Allow all create wifi_reports" on public.wifi_reports for insert with check (true);
+
+drop policy if exists "Allow authenticated update wifi_reports" on public.wifi_reports;
 create policy "Allow authenticated update wifi_reports" on public.wifi_reports for update using (true);
 
+drop policy if exists "Allow all read damage_reports" on public.damage_reports;
 create policy "Allow all read damage_reports" on public.damage_reports for select using (true);
+
+drop policy if exists "Allow all create damage_reports" on public.damage_reports;
 create policy "Allow all create damage_reports" on public.damage_reports for insert with check (true);
+
+drop policy if exists "Allow authenticated update damage_reports" on public.damage_reports;
 create policy "Allow authenticated update damage_reports" on public.damage_reports for update using (true);
 
+drop policy if exists "Allow all create pending_approvals" on public.pending_approvals;
 create policy "Allow all create pending_approvals" on public.pending_approvals for insert with check (true);
+
+drop policy if exists "Allow authenticated read pending_approvals" on public.pending_approvals;
 create policy "Allow authenticated read pending_approvals" on public.pending_approvals for select using (true);
+
+drop policy if exists "Allow authenticated update pending_approvals" on public.pending_approvals;
 create policy "Allow authenticated update pending_approvals" on public.pending_approvals for update using (true);
