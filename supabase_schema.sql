@@ -299,3 +299,39 @@ create policy "Allow authenticated read pending_approvals" on public.pending_app
 
 drop policy if exists "Allow authenticated update pending_approvals" on public.pending_approvals;
 create policy "Allow authenticated update pending_approvals" on public.pending_approvals for update using (true);
+
+-- 13. ENABLE REALTIME BROADCAST (Sinkronisasi Otomatis Antar Perangkat HP & Laptop)
+alter table public.wifi_reports replica identity full;
+alter table public.damage_reports replica identity full;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'wifi_reports'
+  ) then
+    alter publication supabase_realtime add table public.wifi_reports;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'damage_reports'
+  ) then
+    alter publication supabase_realtime add table public.damage_reports;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'residents'
+  ) then
+    alter publication supabase_realtime add table public.residents;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'occupancies'
+  ) then
+    alter publication supabase_realtime add table public.occupancies;
+  end if;
+end $$;
+
