@@ -177,3 +177,31 @@ export async function signOutSupabase() {
     console.error('Sign out error:', err);
   }
 }
+
+/**
+ * Fetch all registered user profiles from Supabase (for Admin)
+ */
+export async function getAllProfiles(): Promise<{
+  success: boolean;
+  data: SupabaseUserProfile[];
+  error?: string;
+}> {
+  if (!isSupabaseConfigured) {
+    return { success: true, data: [] };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      return { success: false, data: [], error: error.message };
+    }
+
+    return { success: true, data: (data as SupabaseUserProfile[]) || [] };
+  } catch (err: any) {
+    return { success: false, data: [], error: err.message || 'Gagal memuat profil pengguna.' };
+  }
+}

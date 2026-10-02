@@ -210,8 +210,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNotifications, onOpenRoleS
             {/* Role Profile Switcher Pill/Button */}
             <button
               onClick={onOpenRoleSwitcher}
-              className="flex items-center gap-2 pl-2 pr-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 transition-colors focus-visible:outline-hidden"
-              title="Ganti Peran Pengguna (Demo Role Switcher)"
+              className="flex items-center gap-2 pl-2 pr-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 transition-colors focus-visible:outline-hidden cursor-pointer"
+              title="Lihat Profil Saya"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <div className="text-left hidden sm:block max-w-[130px] truncate">

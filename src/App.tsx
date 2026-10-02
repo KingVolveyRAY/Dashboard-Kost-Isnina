@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AddResidentModal } from './components/AddResidentModal';
 import { MobileBottomNav } from './components/Navbar';
 import { NotificationDrawer } from './components/NotificationDrawer';
-import { RoleSwitcherModal } from './components/RoleSwitcherModal';
+import { UserProfileModal } from './components/UserProfileModal';
 import { RoomDetailModal } from './components/RoomDetailModal';
 import { RoomQrCodeModal } from './components/RoomQrCodeModal';
 import { Sidebar } from './components/Sidebar';
@@ -13,6 +13,7 @@ import { DashboardView } from './pages/DashboardView';
 import { FacilitiesView } from './pages/FacilitiesView';
 import { ImportDataView } from './pages/ImportDataView';
 import { LoginView } from './pages/LoginView';
+import { RegisteredUsersView } from './pages/RegisteredUsersView';
 import { ResidentsView } from './pages/ResidentsView';
 import { RoomsView } from './pages/RoomsView';
 import { SettingsView } from './pages/SettingsView';
@@ -26,6 +27,7 @@ const MainApp: React.FC = () => {
     setSelectedRoomId,
     toast,
     isAuthenticated,
+    currentUser,
   } = useKost();
 
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -141,6 +143,9 @@ const MainApp: React.FC = () => {
           {activeTab === 'damage' && <DamageReportsView />}
           {activeTab === 'facilities' && <FacilitiesView />}
           {activeTab === 'import' && <ImportDataView />}
+          {activeTab === 'registered-users' && currentUser.role === 'ADMIN' && (
+            <RegisteredUsersView />
+          )}
           {activeTab === 'settings' && <SettingsView />}
         </main>
 
@@ -163,7 +168,7 @@ const MainApp: React.FC = () => {
       <MobileBottomNav />
 
       {/* Modals & Drawers */}
-      <RoleSwitcherModal
+      <UserProfileModal
         isOpen={isRoleSwitcherOpen}
         onClose={() => setIsRoleSwitcherOpen(false)}
       />

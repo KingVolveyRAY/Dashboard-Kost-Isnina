@@ -39,6 +39,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return 'Fasilitas Bersama, Parkir & Token PLN';
       case 'import':
         return 'Impor Data Awal Kamar & Penghuni';
+      case 'registered-users':
+        return 'Manajemen Akun Terdaftar (Khusus Admin)';
       case 'settings':
         return 'Pengaturan WhatsApp & Email';
       default:
@@ -102,7 +104,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <button
             onClick={onOpenRoleSwitcher}
             className="flex items-center gap-2 pl-2.5 pr-3 py-1.5 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
-            title="Klik untuk Beralih Peran (Demo Switcher)"
+            title="Klik untuk Lihat Profil Saya"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <div className="text-left hidden sm:block max-w-[120px] truncate">

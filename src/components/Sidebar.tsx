@@ -12,6 +12,7 @@ import {
   Shield,
   Sparkles,
   Sun,
+  User,
   UserCheck,
   Users,
   Wifi,
@@ -57,11 +58,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onCloseMobile();
   };
 
+  const isAdmin = currentUser.role === 'ADMIN';
+
   const navItems = isOwnerOrAdmin
     ? [
         { id: 'dashboard', label: 'Ringkasan', icon: Home, count: null, countColor: '' },
         { id: 'rooms', label: 'Kamar & Denah', icon: Layers, count: null, countColor: '' },
         { id: 'residents', label: 'Data Penghuni', icon: Users, count: null, countColor: '' },
+        ...(isAdmin
+          ? [
+              {
+                id: 'registered-users',
+                label: 'Akun Terdaftar',
+                icon: UserCheck,
+                count: null,
+                countColor: '',
+              },
+            ]
+          : []),
         {
           id: 'wifi',
           label: 'Laporan WiFi',
@@ -212,10 +226,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={onOpenRoleSwitcher}
               className="py-1.5 px-2 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-transparent dark:border-slate-800 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-              title="Ganti Profil Demo"
+              title="Lihat Profil Saya"
             >
-              <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Ganti Akun</span>
+              <User className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>Profil Saya</span>
             </button>
             <button
               onClick={logout}
