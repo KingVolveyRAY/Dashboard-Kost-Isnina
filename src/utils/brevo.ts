@@ -35,7 +35,7 @@ export function getBrevoSenderEmail(): string {
   return (
     import.meta.env.VITE_BREVO_SENDER_EMAIL ||
     localStorage.getItem('kost_brevo_sender_email') ||
-    'notifikasi@kostisnina.id'
+    'kostisninauinjakarta@gmail.com'
   );
 }
 
