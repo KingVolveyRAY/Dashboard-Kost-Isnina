@@ -33,7 +33,7 @@ export const RoomQrCodeModal: React.FC<RoomQrCodeModalProps> = ({ room, isOpen, 
 
   // Get active WhatsApp recipient (Ibu Kost)
   const primaryRecipient = whatsAppRecipients.find((r) => r.aktif) || {
-    no_whatsapp: '6281298765432',
+    no_whatsapp: (import.meta.env?.VITE_OWNER_WHATSAPP || '628131000622').replace(/\D/g, ''),
     nama: 'Ibu Hj. Isnina',
   };
 

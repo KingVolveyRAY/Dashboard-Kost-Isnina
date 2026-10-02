@@ -18,7 +18,7 @@ export const INITIAL_ADMIN_USERS: User[] = [
     nama: 'Ibu Hj. Isnina',
     email: 'isnina.owner@kostisnina.id',
     role: 'PEMILIK',
-    no_hp: '+6281298765432',
+    no_hp: '+628131000622',
     avatar_url: '',
   },
   {
@@ -221,7 +221,7 @@ export const getInitialWhatsAppRecipients = (): WhatsAppRecipient[] => [
   {
     id: 'rcp_01',
     nama: 'Ibu Hj. Isnina (Pemilik Kost)',
-    no_whatsapp: (import.meta.env?.VITE_OWNER_WHATSAPP || '6281298765432').replace(/\D/g, ''),
+    no_whatsapp: (import.meta.env?.VITE_OWNER_WHATSAPP || '628131000622').replace(/\D/g, ''),
     peran: 'UTAMA',
     aktif: true,
   },

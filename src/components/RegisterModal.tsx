@@ -314,7 +314,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
 
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a
-                    href={`https://wa.me/6281298765432?text=${encodeURIComponent(
+                    href={`https://wa.me/${(import.meta.env?.VITE_OWNER_WHATSAPP || '628131000622').replace(/\D/g, '')}?text=${encodeURIComponent(
                       `Halo Ibu Hj. Isnina, saya telah mengajukan pendaftaran sewa Kamar ${registeredSuccess.kamarNomor} di Kost Isnina atas nama ${registeredSuccess.nama} (${registeredSuccess.noHp}). Mohon info proses verifikasi & survei kamar. Terima kasih!`
                     )}`}
                     target="_blank"
@@ -708,7 +708,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         {checkResult.message}
                       </p>
                       <a
-                        href="https://wa.me/6281298765432"
+                        href={`https://wa.me/${(import.meta.env?.VITE_OWNER_WHATSAPP || '628131000622').replace(/\D/g, '')}`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-[11px] mt-1"
