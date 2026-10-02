@@ -247,6 +247,105 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  // Cloud Database Synchronization with Supabase (Multi-device Realtime Sync for HP & Laptop)
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
+    let isMounted = true;
+
+    const syncFromCloud = async () => {
+      try {
+        // 1. Fetch WiFi reports from Supabase
+        const { data: dbWifi } = await supabase
+          .from('wifi_reports')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (dbWifi && isMounted && dbWifi.length > 0) {
+          setWifiReports(dbWifi);
+        }
+
+        // 2. Fetch Damage reports from Supabase
+        const { data: dbDamage } = await supabase
+          .from('damage_reports')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (dbDamage && isMounted && dbDamage.length > 0) {
+          setDamageReports(dbDamage);
+        }
+
+        // 3. Fetch Residents from Supabase
+        const { data: dbResidents } = await supabase
+          .from('residents')
+          .select('*');
+
+        if (dbResidents && isMounted && dbResidents.length > 0) {
+          setResidents(dbResidents);
+        }
+
+        // 4. Fetch Occupancies from Supabase
+        const { data: dbOccs } = await supabase
+          .from('occupancies')
+          .select('*');
+
+        if (dbOccs && isMounted && dbOccs.length > 0) {
+          setOccupancies(dbOccs);
+        }
+      } catch (err) {
+        console.warn('Supabase cloud sync notice (using local offline storage):', err);
+      }
+    };
+
+    syncFromCloud();
+
+    // Set up Realtime subscriptions so phone and laptop sync instantly
+    const channel = supabase
+      .channel('kost-cloud-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'wifi_reports' },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            setWifiReports((prev) => {
+              if (prev.some((r) => r.id === (payload.new as WifiReport).id)) return prev;
+              return [payload.new as WifiReport, ...prev];
+            });
+          } else if (payload.eventType === 'UPDATE') {
+            setWifiReports((prev) =>
+              prev.map((r) => (r.id === (payload.new as WifiReport).id ? (payload.new as WifiReport) : r))
+            );
+          } else if (payload.eventType === 'DELETE') {
+            setWifiReports((prev) => prev.filter((r) => r.id !== (payload.old as any).id));
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'damage_reports' },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            setDamageReports((prev) => {
+              if (prev.some((r) => r.id === (payload.new as DamageReport).id)) return prev;
+              return [payload.new as DamageReport, ...prev];
+            });
+          } else if (payload.eventType === 'UPDATE') {
+            setDamageReports((prev) =>
+              prev.map((r) => (r.id === (payload.new as DamageReport).id ? (payload.new as DamageReport) : r))
+            );
+          } else if (payload.eventType === 'DELETE') {
+            setDamageReports((prev) => prev.filter((r) => r.id !== (payload.old as any).id));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      isMounted = false;
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; type?: 'success' | 'info' | 'warning' | 'error' } | null>(null);
@@ -390,6 +489,13 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setWifiReports((prev) => [newRep, ...prev]);
 
+    // Sync report to Supabase cloud
+    if (isSupabaseConfigured) {
+      supabase.from('wifi_reports').upsert(newRep).then(({ error }) => {
+        if (error) console.warn('Supabase WiFi report sync notice:', error.message);
+      });
+    }
+
     // Dispatch WhatsApp automatically
     const logs = dispatchWhatsAppNotification('WIFI', newRep, whatsAppRecipients, targetZone?.nama);
     setNotificationLogs((prev) => [...logs, ...prev]);
@@ -399,26 +505,45 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateWifiReportStatus = (id: string, status: WifiReportStatus, catatan?: string) => {
+    const resolved_at = status === 'SELESAI' ? new Date().toISOString() : undefined;
     setWifiReports((prev) =>
       prev.map((r) => {
         if (r.id === id) {
-          const resolved_at = status === 'SELESAI' ? new Date().toISOString() : r.resolved_at;
           return {
             ...r,
             status,
             catatan: catatan !== undefined ? catatan : r.catatan,
             updated_at: new Date().toISOString(),
-            resolved_at,
+            resolved_at: resolved_at || r.resolved_at,
           };
         }
         return r;
       })
     );
+
+    // Sync status change to Supabase cloud
+    if (isSupabaseConfigured) {
+      supabase
+        .from('wifi_reports')
+        .update({
+          status,
+          catatan: catatan !== undefined ? catatan : undefined,
+          updated_at: new Date().toISOString(),
+          resolved_at,
+        })
+        .eq('id', id)
+        .then(({ error }) => {
+          if (error) console.warn('Supabase WiFi status update notice:', error.message);
+        });
+    }
+
     showToast(`Status laporan WiFi diperbarui menjadi ${status}`, 'info');
   };
 
   const supportWifiReport = (id: string) => {
     let success = false;
+    let targetReport: WifiReport | undefined = undefined;
+
     setWifiReports((prev) =>
       prev.map((r) => {
         if (r.id === id) {
@@ -427,16 +552,32 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
             return r;
           }
           success = true;
-          return {
+          targetReport = {
             ...r,
             dukungan_count: r.dukungan_count + 1,
             pendukung_ids: [...r.pendukung_ids, currentUser.id],
             updated_at: new Date().toISOString(),
           };
+          return targetReport;
         }
         return r;
       })
     );
+
+    if (success && targetReport && isSupabaseConfigured) {
+      supabase
+        .from('wifi_reports')
+        .update({
+          dukungan_count: (targetReport as WifiReport).dukungan_count,
+          pendukung_ids: (targetReport as WifiReport).pendukung_ids,
+          updated_at: (targetReport as WifiReport).updated_at,
+        })
+        .eq('id', id)
+        .then(({ error }) => {
+          if (error) console.warn('Supabase WiFi support update notice:', error.message);
+        });
+    }
+
     if (success) {
       showToast('Dukungan (+1) berhasil ditambahkan untuk memperkuat laporan!', 'success');
     }
@@ -454,6 +595,13 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setDamageReports((prev) => [newRep, ...prev]);
 
+    // Sync report to Supabase cloud
+    if (isSupabaseConfigured) {
+      supabase.from('damage_reports').upsert(newRep).then(({ error }) => {
+        if (error) console.warn('Supabase Damage report sync notice:', error.message);
+      });
+    }
+
     // Dispatch WhatsApp automatically
     const logs = dispatchWhatsAppNotification('KERUSAKAN', newRep, whatsAppRecipients);
     setNotificationLogs((prev) => [...logs, ...prev]);
@@ -467,10 +615,10 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
     status: DamageReportStatus,
     data?: { catatan?: string; jadwal_perbaikan?: string; biaya?: number }
   ) => {
+    const resolved_at = status === 'SELESAI' ? new Date().toISOString() : undefined;
     setDamageReports((prev) =>
       prev.map((r) => {
         if (r.id === id) {
-          const resolved_at = status === 'SELESAI' ? new Date().toISOString() : r.resolved_at;
           return {
             ...r,
             status,
@@ -478,12 +626,31 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
             jadwal_perbaikan: data?.jadwal_perbaikan !== undefined ? data.jadwal_perbaikan : r.jadwal_perbaikan,
             biaya: data?.biaya !== undefined ? data.biaya : r.biaya,
             updated_at: new Date().toISOString(),
-            resolved_at,
+            resolved_at: resolved_at || r.resolved_at,
           };
         }
         return r;
       })
     );
+
+    // Sync damage status update to Supabase cloud
+    if (isSupabaseConfigured) {
+      supabase
+        .from('damage_reports')
+        .update({
+          status,
+          catatan: data?.catatan,
+          jadwal_perbaikan: data?.jadwal_perbaikan,
+          biaya: data?.biaya,
+          updated_at: new Date().toISOString(),
+          resolved_at,
+        })
+        .eq('id', id)
+        .then(({ error }) => {
+          if (error) console.warn('Supabase Damage status update notice:', error.message);
+        });
+    }
+
     showToast(`Status perbaikan diperbarui menjadi ${status}`, 'info');
   };
 
