@@ -186,9 +186,9 @@ export const RegisteredUsersView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, email, no WA, atau nomor kamar..."
-              className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 pl-9 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors"
+              className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl py-2.5 sm:py-2 px-3 pl-9 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors"
             />
-            <div className="absolute left-3 top-2.5 text-slate-400">
+            <div className="absolute left-3 top-3 sm:top-2.5 text-slate-400">
               <Search className="w-4 h-4" />
             </div>
           </div>
@@ -238,8 +238,13 @@ export const RegisteredUsersView: React.FC = () => {
             <p className="text-xs text-slate-400">Coba kata kunci pencarian atau filter peran lainnya.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+            <div className="md:hidden px-4 py-2 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <span>💡 Geser tabel ke samping untuk melihat WhatsApp & aksi</span>
+              <span className="text-slate-400 text-[10px]">Swipe ➔</span>
+            </div>
+            <div className="overflow-x-auto touch-pan-x">
+            <table className="w-full text-left text-xs min-w-[650px]">
               <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-3 px-4">Pengguna</th>
@@ -372,7 +377,8 @@ export const RegisteredUsersView: React.FC = () => {
               </tbody>
             </table>
           </div>
-        )}
+        </>
+      )}
       </div>
     </div>
   );

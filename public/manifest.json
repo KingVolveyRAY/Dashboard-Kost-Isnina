@@ -1,0 +1,24 @@
+{
+  "name": "Kost Isnina UIN Jakarta",
+  "short_name": "Kost Isnina",
+  "description": "Sistem Informasi & Portal Resmi Manajemen Hunian Kost Isnina UIN Syarif Hidayatullah Jakarta",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

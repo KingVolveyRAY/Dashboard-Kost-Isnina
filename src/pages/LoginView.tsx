@@ -334,10 +334,10 @@ export const LoginView: React.FC = () => {
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="Contoh: rayhanramadan402@gmail.com atau kamar 01"
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 pl-3.5 pr-10 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-3 sm:py-2.5 pl-3.5 pr-10 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
-                    <div className="absolute right-3 top-2.5 text-slate-500">
+                    <div className="absolute right-3 top-3.5 sm:top-2.5 text-slate-500">
                       <Mail className="w-4 h-4" />
                     </div>
                   </div>
@@ -358,13 +358,13 @@ export const LoginView: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Masukkan password akun Anda"
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 pl-3.5 pr-10 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-3 sm:py-2.5 pl-3.5 pr-10 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-200 cursor-pointer"
+                      className="absolute right-3 top-3.5 sm:top-2.5 text-slate-400 hover:text-slate-200 cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -374,7 +374,7 @@ export const LoginView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[44px] py-3 sm:py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white rounded-xl text-sm sm:text-xs font-bold shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isLoading ? (
                     <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -401,10 +401,10 @@ export const LoginView: React.FC = () => {
                       value={regNama}
                       onChange={(e) => setRegNama(e.target.value)}
                       placeholder="Nama lengkap Anda"
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pl-9 text-xs text-white placeholder:text-slate-500 outline-none"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 sm:py-2 px-3 pl-9 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none"
                       required
                     />
-                    <div className="absolute left-3 top-2.5 text-slate-500">
+                    <div className="absolute left-3 top-3 sm:top-2.5 text-slate-500">
                       <User className="w-4 h-4" />
                     </div>
                   </div>
@@ -420,10 +420,10 @@ export const LoginView: React.FC = () => {
                       value={regEmail}
                       onChange={(e) => setRegEmail(e.target.value)}
                       placeholder="nama@email.com"
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pl-9 text-xs text-white placeholder:text-slate-500 outline-none"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 sm:py-2 px-3 pl-9 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none"
                       required
                     />
-                    <div className="absolute left-3 top-2.5 text-slate-500">
+                    <div className="absolute left-3 top-3 sm:top-2.5 text-slate-500">
                       <Mail className="w-4 h-4" />
                     </div>
                   </div>
@@ -439,7 +439,7 @@ export const LoginView: React.FC = () => {
                       value={regNoHp}
                       onChange={(e) => setRegNoHp(e.target.value)}
                       placeholder="628xxxxxxxxxx"
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 outline-none"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 sm:py-2 px-3 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none"
                       required
                     />
                   </div>
@@ -450,7 +450,7 @@ export const LoginView: React.FC = () => {
                     <select
                       value={regRole}
                       onChange={(e) => setRegRole(e.target.value as any)}
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white outline-none"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 sm:py-2 px-3 text-base sm:text-xs text-white outline-none"
                     >
                       <option value="PENGHUNI">Penghuni Kost</option>
                       <option value="ADMIN">Admin Pengelola</option>
@@ -472,7 +472,7 @@ export const LoginView: React.FC = () => {
                         value={regKamarNomor}
                         onChange={(e) => setRegKamarNomor(e.target.value)}
                         required={regRole === 'PENGHUNI'}
-                        className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pl-8 text-xs text-white outline-none cursor-pointer"
+                        className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 sm:py-2 px-3 pl-8 text-base sm:text-xs text-white outline-none cursor-pointer"
                       >
                         <option value="">-- Pilih Kamar Anda (58 Kamar) --</option>
                         {sortedRooms.map((r) => {
@@ -506,7 +506,7 @@ export const LoginView: React.FC = () => {
                           );
                         })}
                       </select>
-                      <div className="absolute left-2.5 top-2.5 text-slate-500 pointer-events-none">
+                      <div className="absolute left-2.5 top-3 sm:top-2.5 text-slate-500 pointer-events-none">
                         <DoorOpen className="w-3.5 h-3.5" />
                       </div>
                     </div>
@@ -565,14 +565,14 @@ export const LoginView: React.FC = () => {
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
                       placeholder="Buat password akun Anda"
-                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 pr-9 text-xs text-white placeholder:text-slate-500 outline-none"
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 sm:py-2 px-3 pr-9 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none"
                       required
                       minLength={6}
                     />
                     <button
                       type="button"
                       onClick={() => setShowRegPassword(!showRegPassword)}
-                      className="absolute right-3 top-2 text-slate-400 hover:text-slate-200 cursor-pointer"
+                      className="absolute right-3 top-3 sm:top-2 text-slate-400 hover:text-slate-200 cursor-pointer"
                     >
                       {showRegPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>
@@ -588,7 +588,7 @@ export const LoginView: React.FC = () => {
                     value={regConfirmPassword}
                     onChange={(e) => setRegConfirmPassword(e.target.value)}
                     placeholder="Ulangi password"
-                    className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 outline-none"
+                    className="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl py-2.5 sm:py-2 px-3 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none"
                     required
                     minLength={6}
                   />
@@ -597,7 +597,7 @@ export const LoginView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[44px] py-3 sm:py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white rounded-xl text-sm sm:text-xs font-bold shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isLoading ? (
                     <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

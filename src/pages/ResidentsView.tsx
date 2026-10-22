@@ -176,7 +176,7 @@ export const ResidentsView: React.FC<{
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama penghuni, kamar (mis: 01, 31), kampus/jurusan, no. HP, atau plat nomor..."
-              className="w-full pl-9 pr-9 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-emerald-500 focus:outline-hidden"
+              className="w-full pl-9 pr-9 py-2.5 sm:py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-emerald-500 focus:outline-hidden"
             />
             {search && (
               <button
@@ -316,8 +316,12 @@ export const ResidentsView: React.FC<{
 
       {/* Resident List */}
       <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="md:hidden px-4 py-2 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <span>💡 Geser tabel ke samping untuk info kamar & kontak</span>
+          <span className="text-slate-400 text-[10px]">Swipe ➔</span>
+        </div>
+        <div className="overflow-x-auto touch-pan-x">
+          <table className="w-full text-left text-xs min-w-[700px]">
             <thead className="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="py-3 px-4">Nama Penghuni</th>

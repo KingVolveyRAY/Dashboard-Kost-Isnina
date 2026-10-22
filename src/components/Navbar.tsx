@@ -238,12 +238,12 @@ export const MobileBottomNav: React.FC = () => {
 
   if (isOwnerOrAdmin) {
     return (
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg transition-colors">
-        <div className="grid grid-cols-5 items-center h-16 pb-safe px-1 text-center">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-xl transition-colors select-none touch-manipulation pb-safe">
+        <div className="grid grid-cols-5 items-center h-16 px-1 text-center">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-              activeTab === 'dashboard' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            className={`flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+              activeTab === 'dashboard' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Home className="w-5 h-5 mb-0.5" />
@@ -252,8 +252,8 @@ export const MobileBottomNav: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('rooms')}
-            className={`flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-              activeTab === 'rooms' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            className={`flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+              activeTab === 'rooms' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Layers className="w-5 h-5 mb-0.5" />
@@ -262,8 +262,8 @@ export const MobileBottomNav: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('residents')}
-            className={`flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-              activeTab === 'residents' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            className={`flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+              activeTab === 'residents' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Users className="w-5 h-5 mb-0.5" />
@@ -272,27 +272,27 @@ export const MobileBottomNav: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('wifi')}
-            className={`relative flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-              activeTab === 'wifi' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            className={`relative flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+              activeTab === 'wifi' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Wifi className="w-5 h-5 mb-0.5" />
             <span className="text-[10px]">WiFi</span>
             {openWifiCount > 0 && (
-              <span className="absolute top-1.5 right-4 w-2 h-2 bg-amber-500 rounded-full" />
+              <span className="absolute top-1.5 right-4 w-2 h-2 bg-amber-500 rounded-full animate-ping" />
             )}
           </button>
 
           <button
             onClick={() => setActiveTab('damage')}
-            className={`relative flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-              activeTab === 'damage' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            className={`relative flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+              activeTab === 'damage' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Wrench className="w-5 h-5 mb-0.5" />
             <span className="text-[10px]">Kerusakan</span>
             {openDamageCount > 0 && (
-              <span className="absolute top-1.5 right-3 w-2 h-2 bg-rose-500 rounded-full" />
+              <span className="absolute top-1.5 right-3 w-2 h-2 bg-rose-500 rounded-full animate-ping" />
             )}
           </button>
         </div>
@@ -300,14 +300,14 @@ export const MobileBottomNav: React.FC = () => {
     );
   }
 
-  // Resident Bottom Navigation
+  // Resident Bottom Navigation (Optimized for Android Thumb Reach)
   return (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg transition-colors">
-      <div className="grid grid-cols-4 items-center h-16 pb-safe px-2 text-center">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-xl transition-colors select-none touch-manipulation pb-safe">
+      <div className="grid grid-cols-4 items-center h-16 px-2 text-center">
         <button
           onClick={() => setActiveTab('dashboard')}
-          className={`flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-            activeTab === 'dashboard' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          className={`flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+            activeTab === 'dashboard' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Home className="w-5 h-5 mb-0.5" />
@@ -316,8 +316,8 @@ export const MobileBottomNav: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('wifi')}
-          className={`flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-            activeTab === 'wifi' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          className={`flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+            activeTab === 'wifi' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Wifi className="w-5 h-5 mb-0.5" />
@@ -326,8 +326,8 @@ export const MobileBottomNav: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('damage')}
-          className={`flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-            activeTab === 'damage' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          className={`flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+            activeTab === 'damage' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Wrench className="w-5 h-5 mb-0.5" />
@@ -336,8 +336,8 @@ export const MobileBottomNav: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('facilities')}
-          className={`flex flex-col items-center justify-center py-1 min-h-[44px] transition-colors ${
-            activeTab === 'facilities' ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          className={`flex flex-col items-center justify-center py-1 min-h-[48px] active:scale-95 transition-all cursor-pointer ${
+            activeTab === 'facilities' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <MessageSquare className="w-5 h-5 mb-0.5" />

@@ -211,21 +211,21 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto transition-colors">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-4 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[92vh] overflow-y-auto transition-colors">
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <img
               src="/logo.jpg"
               alt="Kost Isnina Logo"
-              className="w-11 h-11 rounded-2xl object-contain bg-white p-1 shadow-md shadow-emerald-950/20 border border-slate-200 dark:border-slate-700 shrink-0"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-contain bg-white p-1 shadow-md shadow-emerald-950/20 border border-slate-200 dark:border-slate-700 shrink-0"
             />
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
                 Pendaftaran Penghuni Kost Isnina
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
                 Hunian Mahasiswa & Mahasiswi UIN Syarif Hidayatullah Jakarta
               </p>
             </div>
@@ -413,10 +413,10 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         value={nama}
                         onChange={(e) => setNama(e.target.value)}
                         placeholder="Contoh: Muhammad Ihsan"
-                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-emerald-500"
                         required
                       />
-                      <User className="w-4 h-4 absolute left-2.5 top-3 text-slate-400" />
+                      <User className="w-4 h-4 absolute left-2.5 top-3.5 sm:top-3 text-slate-400" />
                     </div>
                   </div>
 
@@ -430,10 +430,10 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         value={noHp}
                         onChange={(e) => setNoHp(e.target.value)}
                         placeholder="08123456789 atau +62812..."
-                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono outline-none focus:border-emerald-500"
+                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono text-base sm:text-xs outline-none focus:border-emerald-500"
                         required
                       />
-                      <Phone className="w-4 h-4 absolute left-2.5 top-3 text-slate-400" />
+                      <Phone className="w-4 h-4 absolute left-2.5 top-3.5 sm:top-3 text-slate-400" />
                     </div>
                   </div>
                 </div>
@@ -449,9 +449,9 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="nama@mhs.uinjkt.ac.id"
-                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-emerald-500"
                       />
-                      <Mail className="w-4 h-4 absolute left-2.5 top-3 text-slate-400" />
+                      <Mail className="w-4 h-4 absolute left-2.5 top-3.5 sm:top-3 text-slate-400" />
                     </div>
                   </div>
 
@@ -465,9 +465,9 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         value={kampusJurusan}
                         onChange={(e) => setKampusJurusan(e.target.value)}
                         placeholder="Misal: UIN Jakarta - Fakultas Sains & Teknologi"
-                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-emerald-500"
                       />
-                      <GraduationCap className="w-4 h-4 absolute left-2.5 top-3 text-slate-400" />
+                      <GraduationCap className="w-4 h-4 absolute left-2.5 top-3.5 sm:top-3 text-slate-400" />
                     </div>
                   </div>
                 </div>
@@ -550,7 +550,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                     <select
                       value={tipePenghuni}
                       onChange={(e) => setTipePenghuni(e.target.value as ResidentType)}
-                      className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                      className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
                     >
                       <option value="UTAMA">Penghuni Utama</option>
                       <option value="PENDAMPING">Pendamping / Sekamar</option>
@@ -564,7 +564,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                     <select
                       value={jenisKendaraan}
                       onChange={(e) => setJenisKendaraan(e.target.value as any)}
-                      className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                      className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
                     >
                       <option value="MOTOR">Sepeda Motor</option>
                       <option value="NONE">Tidak Membawa Kendaraan</option>
@@ -582,7 +582,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         value={platNomor}
                         onChange={(e) => setPlatNomor(e.target.value)}
                         placeholder="Contoh: B 1234 XYZ"
-                        className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono uppercase"
+                        className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono uppercase text-base sm:text-xs"
                       />
                     ) : (
                       <input
@@ -590,7 +590,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Default: 123456"
-                        className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                        className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
                       />
                     )}
                   </div>
@@ -608,9 +608,9 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Default PIN: 123456"
-                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-emerald-500"
                       />
-                      <Lock className="w-4 h-4 absolute left-2.5 top-3 text-slate-400" />
+                      <Lock className="w-4 h-4 absolute left-2.5 top-3.5 sm:top-3 text-slate-400" />
                     </div>
                   </div>
                 )}
@@ -625,7 +625,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                     value={catatan}
                     onChange={(e) => setCatatan(e.target.value)}
                     placeholder="Contoh: Rencana masuk tanggal 10 Oktober, mohon dibantu info pembayaran DP sewa."
-                    className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                    className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-emerald-500"
                   />
                 </div>
 
@@ -634,7 +634,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting || availableRooms.length === 0}
-                    className="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full min-h-[48px] py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 active:scale-[0.99] text-white rounded-xl text-sm sm:text-xs font-bold shadow-lg shadow-emerald-950/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -669,14 +669,14 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                       value={checkQuery}
                       onChange={(e) => setCheckQuery(e.target.value)}
                       placeholder="Contoh: 08123456789 atau nama Anda"
-                      className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                      className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-indigo-500"
                       required
                     />
-                    <Search className="w-4 h-4 absolute left-2.5 top-3 text-slate-400" />
+                    <Search className="w-4 h-4 absolute left-2.5 top-3.5 sm:top-3 text-slate-400" />
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl cursor-pointer shadow-xs transition-colors shrink-0"
+                    className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl cursor-pointer shadow-xs transition-colors shrink-0"
                   >
                     Periksa
                   </button>

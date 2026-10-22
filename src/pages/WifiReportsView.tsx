@@ -325,14 +325,14 @@ export const WifiReportsView: React.FC = () => {
 
       {/* WIFI REPORT CREATION MODAL (< 1 Minute Submission Form) */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Wifi className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">Lapor Gangguan WiFi</h2>
               </div>
-              <button onClick={() => setShowForm(false)} className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
+              <button onClick={() => setShowForm(false)} className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -358,7 +358,7 @@ export const WifiReportsView: React.FC = () => {
                 <select
                   value={selectedZoneId}
                   onChange={(e) => setSelectedZoneId(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-semibold"
+                  className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs font-semibold"
                 >
                   {wifiZones.map((z) => (
                     <option key={z.id} value={z.id}>
@@ -386,7 +386,7 @@ export const WifiReportsView: React.FC = () => {
                       key={item.val}
                       type="button"
                       onClick={() => setIssueType(item.val as any)}
-                      className={`p-2 rounded-lg border text-left font-medium transition-all cursor-pointer ${
+                      className={`p-2.5 sm:p-2 min-h-[44px] rounded-xl border text-left font-medium transition-all cursor-pointer ${
                         issueType === item.val
                           ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold'
                           : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -407,7 +407,7 @@ export const WifiReportsView: React.FC = () => {
                   value={deskripsi}
                   onChange={(e) => setDeskripsi(e.target.value)}
                   placeholder="Contoh: Sinyal bar penuh tapi tidak bisa browsing sama sekali sejak pukul 07.00 pagi..."
-                  className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-hidden"
+                  className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs focus:border-emerald-500 focus:outline-hidden"
                   required
                 />
               </div>
@@ -420,13 +420,13 @@ export const WifiReportsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowForm(false)}
-                    className="px-3 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
                   >
                     Kirim Laporan
                   </button>

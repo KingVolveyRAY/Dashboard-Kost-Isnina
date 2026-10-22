@@ -97,47 +97,47 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto text-slate-800 dark:text-slate-100 transition-colors">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto text-slate-800 dark:text-slate-100 transition-colors">
         {/* Header */}
-        <div className="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-start justify-between pb-3.5 sm:pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
+              <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
                 Kamar {room.nomor}
               </span>
               <span
-                className={`text-xs px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
+                className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
                   room.tipe === 'AC' ? 'bg-cyan-100 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {room.tipe}
               </span>
               {room.block_code === 'AB' && (
-                <span className="text-xs px-2 py-0.5 rounded-md font-medium bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <span className="text-[11px] sm:text-xs px-2 py-0.5 rounded-md font-medium bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                   Gedung {room.gedung || 'A/B'}
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">
               Blok: {room.block_code === 'AB' ? 'Gedung A & B (Putra)' : room.block_code === 'PAV' ? 'Paviliun Suites (Putri)' : `Gedung ${room.block_code} (Putri)`}
               {' · '}
               {room.lantai ? `Lantai ${room.lantai}` : 'Satu Level (Tanpa Lantai)'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Quick Actions Dropdown Menu */}
             {isOwnerOrAdmin && (
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setShowQuickActionsDropdown(!showQuickActionsDropdown)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl transition-colors cursor-pointer"
                   title="Menu Aksi Cepat Kamar"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="hidden sm:inline">Aksi Cepat</span>
+                  <span className="inline text-xs font-bold">Aksi Cepat</span>
                   <span className="text-[10px] text-emerald-700">▾</span>
                 </button>
 
@@ -580,7 +580,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 value={meterInput}
                 onChange={(e) => setMeterInput(e.target.value)}
                 placeholder="Contoh: 1420556601"
-                className="w-full text-xs font-mono p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                className="w-full text-base sm:text-xs font-mono p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
               />
             </div>
 
@@ -591,7 +591,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
               <select
                 value={statusManualInput || ''}
                 onChange={(e) => setStatusManualInput((e.target.value || null) as any)}
-                className="w-full text-xs p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                className="w-full text-base sm:text-xs p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
               >
                 <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Normal (Sesuai Hunian)</option>
                 <option value="PERBAIKAN" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Dalam Perbaikan (Manual)</option>
@@ -608,7 +608,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 value={notesInput}
                 onChange={(e) => setNotesInput(e.target.value)}
                 placeholder="Mis: Kamar kosong / Sewa barang saja"
-                className="w-full text-xs p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                className="w-full text-base sm:text-xs p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
               />
             </div>
 
@@ -616,13 +616,13 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                className="px-3.5 py-2 min-h-[40px] text-xs text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-3 py-1.5 text-xs bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-semibold cursor-pointer"
+                className="px-4 py-2 min-h-[40px] text-xs bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-semibold cursor-pointer"
               >
                 Simpan Perubahan
               </button>
@@ -638,7 +638,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 onClose();
                 onOpenQrCode?.(room);
               }}
-              className="flex items-center gap-1.5 text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 px-3.5 py-2 min-h-[40px] rounded-xl font-bold transition-colors cursor-pointer shadow-2xs"
               title="Lihat dan cetak QR Code lapor kendala via WhatsApp"
             >
               <QrCode className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
@@ -648,7 +648,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
             {isOwnerOrAdmin && !isEditing && (
               <button
                 onClick={startEdit}
-                className="flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium cursor-pointer"
+                className="flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700 px-3.5 py-2 min-h-[40px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-medium cursor-pointer"
               >
                 <Edit className="w-3.5 h-3.5" />
                 Edit Info
@@ -659,7 +659,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 onClose();
                 setActiveTab('damage');
               }}
-              className="flex items-center gap-1 text-xs text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 border border-rose-200 dark:border-rose-900/60 px-3 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 font-medium cursor-pointer"
+              className="flex items-center gap-1 text-xs text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 border border-rose-200 dark:border-rose-900/60 px-3.5 py-2 min-h-[40px] rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 font-medium cursor-pointer"
             >
               <Wrench className="w-3.5 h-3.5" />
               Lapor Kerusakan
@@ -668,7 +668,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
 
           <button
             onClick={onClose}
-            className="text-xs font-semibold px-4 py-2 bg-slate-900 dark:bg-slate-800 text-white rounded-lg hover:bg-slate-800 dark:hover:bg-slate-700 border border-transparent dark:border-slate-700 cursor-pointer"
+            className="text-xs font-semibold px-4 py-2 min-h-[40px] bg-slate-900 dark:bg-slate-800 text-white rounded-xl hover:bg-slate-800 dark:hover:bg-slate-700 border border-transparent dark:border-slate-700 cursor-pointer"
           >
             Tutup
           </button>

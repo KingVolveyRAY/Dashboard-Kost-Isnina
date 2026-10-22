@@ -375,11 +375,10 @@ export const DamageReportsView: React.FC = () => {
           })
         )}
       </div>
-
       {/* CREATE DAMAGE REPORT MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Wrench className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -387,7 +386,7 @@ export const DamageReportsView: React.FC = () => {
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -404,7 +403,7 @@ export const DamageReportsView: React.FC = () => {
                       setLokasiTipe('KAMAR');
                       setKategori('Kamar Mandi / Kran Air');
                     }}
-                    className={`p-2.5 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
+                    className={`p-2.5 min-h-[44px] rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                       lokasiTipe === 'KAMAR'
                         ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -418,7 +417,7 @@ export const DamageReportsView: React.FC = () => {
                       setLokasiTipe('AREA_BERSAMA');
                       setKategori('Mesin Cuci Bersama (Lt 4)');
                     }}
-                    className={`p-2.5 rounded-xl border text-center font-semibold transition-all cursor-pointer ${
+                    className={`p-2.5 min-h-[44px] rounded-xl border text-center font-semibold transition-all cursor-pointer ${
                       lokasiTipe === 'AREA_BERSAMA'
                         ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -436,7 +435,7 @@ export const DamageReportsView: React.FC = () => {
                     Nomor Kamar {currentUser.role === 'PENGHUNI' && currentUser.kamar_nomor ? '(Kamar Anda)' : ''}
                   </label>
                   {currentUser.role === 'PENGHUNI' && currentUser.kamar_nomor ? (
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg font-mono font-bold text-slate-800 dark:text-slate-100 text-xs flex items-center justify-between">
+                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono font-bold text-slate-800 dark:text-slate-100 text-base sm:text-xs flex items-center justify-between">
                       <span>Kamar {currentUser.kamar_nomor}</span>
                       <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-semibold">Otomatis terhubung ke akun Anda</span>
                     </div>
@@ -444,7 +443,7 @@ export const DamageReportsView: React.FC = () => {
                     <select
                       value={targetRoomNomor}
                       onChange={(e) => setTargetRoomNomor(e.target.value)}
-                      className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono"
+                      className="w-full p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono text-base sm:text-xs"
                     >
                       {rooms.map((r) => (
                         <option key={r.id} value={r.nomor}>
@@ -460,7 +459,7 @@ export const DamageReportsView: React.FC = () => {
                   <select
                     value={blockCode}
                     onChange={(e) => setBlockCode(e.target.value as any)}
-                    className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                    className="w-full p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
                   >
                     <option value="AB">Gedung A & B (Putra)</option>
                     <option value="C">Gedung C (Putri)</option>
@@ -477,7 +476,7 @@ export const DamageReportsView: React.FC = () => {
                 <select
                   value={kategori}
                   onChange={(e) => setKategori(e.target.value)}
-                  className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
                 >
                   {currentCategories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -501,7 +500,7 @@ export const DamageReportsView: React.FC = () => {
                       ? 'Mis: Dekat jendela samping / kamar mandi dalam'
                       : 'Mis: Lantai 4 area mesin cuci nomor 1'
                   }
-                  className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
                 />
               </div>
 
@@ -514,7 +513,7 @@ export const DamageReportsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setUrgensi('RENDAH')}
-                    className={`p-2 rounded-lg border text-center font-medium cursor-pointer transition-colors ${
+                    className={`p-2.5 sm:p-2 min-h-[44px] rounded-xl border text-center font-medium cursor-pointer transition-colors ${
                       urgensi === 'RENDAH'
                         ? 'border-slate-800 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-bold'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
@@ -525,7 +524,7 @@ export const DamageReportsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setUrgensi('SEDANG')}
-                    className={`p-2 rounded-lg border text-center font-medium cursor-pointer transition-colors ${
+                    className={`p-2.5 sm:p-2 min-h-[44px] rounded-xl border text-center font-medium cursor-pointer transition-colors ${
                       urgensi === 'SEDANG'
                         ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 font-bold'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
@@ -536,7 +535,7 @@ export const DamageReportsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setUrgensi('TINGGI')}
-                    className={`p-2 rounded-lg border text-center font-medium cursor-pointer transition-colors ${
+                    className={`p-2.5 sm:p-2 min-h-[44px] rounded-xl border text-center font-medium cursor-pointer transition-colors ${
                       urgensi === 'TINGGI'
                         ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 font-bold'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
@@ -560,7 +559,7 @@ export const DamageReportsView: React.FC = () => {
                   value={deskripsi}
                   onChange={(e) => setDeskripsi(e.target.value)}
                   placeholder="Jelaskan secara rinci kondisi kerusakan agar teknisi membawa peralatan yang tepat..."
-                  className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-hidden"
+                  className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs focus:border-emerald-500 focus:outline-hidden"
                   required
                 />
               </div>
@@ -574,15 +573,15 @@ export const DamageReportsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="px-3 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
                   >
-                    Kirim Laporan
+                    Kirim Laporan Kerusakan
                   </button>
                 </div>
               </div>

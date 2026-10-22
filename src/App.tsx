@@ -118,7 +118,7 @@ const MainApp: React.FC = () => {
         />
 
         {/* Viewport Content */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-8">
           {activeTab === 'dashboard' && (
             <DashboardView
               onSelectRoom={(id) => setSelectedRoomId(id)}
@@ -150,7 +150,7 @@ const MainApp: React.FC = () => {
         </main>
 
         {/* Quiet Footer */}
-        <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 text-xs text-slate-500 dark:text-slate-400 mb-16 md:mb-0 transition-colors">
+        <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 text-xs text-slate-500 dark:text-slate-400 mb-20 md:mb-0 transition-colors">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="font-bold text-slate-800 dark:text-white">Kost Isnina UIN Jakarta</span>
