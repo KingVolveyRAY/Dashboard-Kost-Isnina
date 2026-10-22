@@ -216,9 +216,11 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-bold shadow-md shadow-emerald-950/20">
-              <UserPlus className="w-5 h-5" />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Kost Isnina Logo"
+              className="w-11 h-11 rounded-2xl object-contain bg-white p-1 shadow-md shadow-emerald-950/20 border border-slate-200 dark:border-slate-700 shrink-0"
+            />
             <div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
                 Pendaftaran Penghuni Kost Isnina

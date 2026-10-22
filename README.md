@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./public/logo.jpg" alt="Logo Resmi Kost Isnina" width="180" style="border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); margin-bottom: 12px;" />
+
 # 🏢 KOST ISNINA UIN JAKARTA
 ### Sistem Informasi Manajemen Hunian, Pemantauan Okupansi 58 Kamar, 11 Zona WiFi & Pelaporan Fasilitas Cerdas
 

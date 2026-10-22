@@ -61,6 +61,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <Menu className="w-5 h-5" />
           </button>
 
+          <img
+            src="/logo.jpg"
+            alt="Kost Isnina"
+            className="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200 dark:border-slate-800 shadow-2xs shrink-0"
+          />
+
           <div className="flex items-center gap-1.5 sm:gap-2 text-xs min-w-0">
             <span className="text-slate-400 dark:text-slate-500 hidden md:inline-block font-medium shrink-0">
               Kost Isnina

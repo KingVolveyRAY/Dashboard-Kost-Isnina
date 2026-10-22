@@ -122,9 +122,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => handleNavClick('dashboard')}
             className="cursor-pointer group flex items-center gap-3"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-emerald-950/40 group-hover:scale-105 transition-transform">
-              KI
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Kost Isnina Logo"
+              className="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-md shadow-emerald-950/20 border border-slate-200 dark:border-slate-800 group-hover:scale-105 transition-transform shrink-0"
+            />
             <div>
               <span className="font-bold text-base text-slate-900 dark:text-white tracking-tight block leading-tight group-hover:text-emerald-500 transition-colors">
                 Kost Isnina
