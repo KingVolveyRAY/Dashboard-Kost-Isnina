@@ -113,21 +113,27 @@ export const AddResidentModal: React.FC<AddResidentModalProps> = ({
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Pilih Kamar Tujuan (Kapasitas Tersedia)
             </label>
-            <select
-              value={roomId}
-              onChange={(e) => setRoomId(e.target.value)}
-              className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-colors"
-              required
-            >
-              {eligibleRooms.map((r) => {
-                const occ = getRoomOccupancy(r.id);
-                return (
-                  <option key={r.id} value={r.id} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">
-                    Kamar {r.nomor} ({r.block_code} · {r.tipe}) — Terisi {occ.count}/{r.kapasitas} orang
-                  </option>
-                );
-              })}
-            </select>
+            {eligibleRooms.length === 0 ? (
+              <p className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl text-amber-800 dark:text-amber-200 text-xs">
+                Seluruh kamar kost saat ini berkapasitas penuh atau dalam status non-sewa/perbaikan. Tidak ada slot kamar yang tersedia.
+              </p>
+            ) : (
+              <select
+                value={roomId}
+                onChange={(e) => setRoomId(e.target.value)}
+                className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-colors"
+                required
+              >
+                {eligibleRooms.map((r) => {
+                  const occ = getRoomOccupancy(r.id);
+                  return (
+                    <option key={r.id} value={r.id} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">
+                      Kamar {r.nomor} ({r.block_code} · {r.tipe}) — Terisi {occ.count}/{r.kapasitas} orang
+                    </option>
+                  );
+                })}
+              </select>
+            )}
           </div>
 
           {/* Gender warning if mismatch */}
@@ -310,7 +316,8 @@ export const AddResidentModal: React.FC<AddResidentModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold shadow-md shadow-emerald-950/30 transition-all cursor-pointer"
+              disabled={eligibleRooms.length === 0}
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold shadow-md shadow-emerald-950/30 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Simpan & Tempatkan
             </button>

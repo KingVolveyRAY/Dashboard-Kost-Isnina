@@ -906,7 +906,14 @@ export const KostProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateRoom = (id: string, data: Partial<Room>) => {
-    setRooms((prev) => prev.map((r) => (r.id === id ? { ...r, ...data } : r)));
+    setRooms((prev) => {
+      const exists = prev.some((r) => r.id === id);
+      if (exists) {
+        return prev.map((r) => (r.id === id ? { ...r, ...data } : r));
+      } else {
+        return [...prev, { id, ...data } as Room];
+      }
+    });
     showToast('Data kamar berhasil disimpan', 'success');
   };
 

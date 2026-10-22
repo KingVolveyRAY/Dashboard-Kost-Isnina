@@ -530,21 +530,27 @@ export const ResidentsView: React.FC<{
             <form onSubmit={handleExecuteTransfer} className="space-y-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kamar Tujuan</label>
-                <select
-                  value={targetRoomId}
-                  onChange={(e) => setTargetRoomId(e.target.value)}
-                  className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-medium"
-                  required
-                >
-                  {eligibleRoomsForTransfer.map((r) => {
-                    const occ = getRoomOccupancy(r.id);
-                    return (
-                      <option key={r.id} value={r.id}>
-                        Kamar {r.nomor} ({r.block_code} · {r.tipe}) — Terisi {occ.count}/{r.kapasitas}
-                      </option>
-                    );
-                  })}
-                </select>
+                {eligibleRoomsForTransfer.length === 0 ? (
+                  <p className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl text-amber-800 dark:text-amber-200 text-xs">
+                    Saat ini tidak ada kamar kosong yang tersedia untuk mutasi. Seluruh kamar sedang penuh atau dalam perbaikan.
+                  </p>
+                ) : (
+                  <select
+                    value={targetRoomId}
+                    onChange={(e) => setTargetRoomId(e.target.value)}
+                    className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs font-medium"
+                    required
+                  >
+                    {eligibleRoomsForTransfer.map((r) => {
+                      const occ = getRoomOccupancy(r.id);
+                      return (
+                        <option key={r.id} value={r.id}>
+                          Kamar {r.nomor} ({r.block_code} · {r.tipe}) — Terisi {occ.count}/{r.kapasitas}
+                        </option>
+                      );
+                    })}
+                  </select>
+                )}
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -557,7 +563,8 @@ export const ResidentsView: React.FC<{
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
+                  disabled={eligibleRoomsForTransfer.length === 0}
+                  className="px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg font-semibold shadow-md shadow-emerald-950/30 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Konfirmasi Pindah
                 </button>

@@ -432,18 +432,27 @@ export const DamageReportsView: React.FC = () => {
               {/* Room or Building selection */}
               {lokasiTipe === 'KAMAR' ? (
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pilih Nomor Kamar</label>
-                  <select
-                    value={targetRoomNomor}
-                    onChange={(e) => setTargetRoomNomor(e.target.value)}
-                    className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono"
-                  >
-                    {rooms.map((r) => (
-                      <option key={r.id} value={r.nomor}>
-                        Kamar {r.nomor} ({r.block_code} · {r.tipe})
-                      </option>
-                    ))}
-                  </select>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Nomor Kamar {currentUser.role === 'PENGHUNI' && currentUser.kamar_nomor ? '(Kamar Anda)' : ''}
+                  </label>
+                  {currentUser.role === 'PENGHUNI' && currentUser.kamar_nomor ? (
+                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg font-mono font-bold text-slate-800 dark:text-slate-100 text-xs flex items-center justify-between">
+                      <span>Kamar {currentUser.kamar_nomor}</span>
+                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-semibold">Otomatis terhubung ke akun Anda</span>
+                    </div>
+                  ) : (
+                    <select
+                      value={targetRoomNomor}
+                      onChange={(e) => setTargetRoomNomor(e.target.value)}
+                      className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono"
+                    >
+                      {rooms.map((r) => (
+                        <option key={r.id} value={r.nomor}>
+                          Kamar {r.nomor} ({r.block_code} · {r.tipe})
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               ) : (
                 <div>

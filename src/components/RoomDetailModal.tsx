@@ -148,10 +148,10 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                       onClick={() => setShowQuickActionsDropdown(false)}
                     />
                     <div
-                      className="absolute right-0 mt-1.5 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                      className="absolute right-0 mt-1.5 w-60 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
                       onClick={() => setShowQuickActionsDropdown(false)}
                     >
-                      <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      <div className="px-3 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                         Quick Actions Menu
                       </div>
 
@@ -166,12 +166,12 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                           onClose();
                           onOpenAddResident?.(room.id);
                         }}
-                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-emerald-50 text-slate-800 disabled:opacity-50 disabled:hover:bg-transparent cursor-pointer"
+                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-800 dark:text-slate-200 disabled:opacity-50 disabled:hover:bg-transparent cursor-pointer"
                       >
-                        <UserPlus className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <UserPlus className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <div>
-                          <div className="font-semibold text-slate-900">Assign Resident</div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="font-semibold text-slate-900 dark:text-white">Assign Resident</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
                             {occInfo.isFull ? 'Kapasitas penuh (2/2)' : 'Tempatkan penghuni di kamar ini'}
                           </div>
                         </div>
@@ -182,12 +182,12 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                         type="button"
                         disabled={occInfo.count === 0 && room.status_manual === null}
                         onClick={() => setIsConfirmingVacant(true)}
-                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-rose-50 text-slate-800 disabled:opacity-50 disabled:hover:bg-transparent cursor-pointer"
+                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-800 dark:text-slate-200 disabled:opacity-50 disabled:hover:bg-transparent cursor-pointer"
                       >
-                        <DoorOpen className="w-4 h-4 text-rose-600 shrink-0" />
+                        <DoorOpen className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                         <div>
-                          <div className="font-semibold text-slate-900">Mark Room as Vacant</div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="font-semibold text-slate-900 dark:text-white">Mark Room as Vacant</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
                             {occInfo.count === 0 && room.status_manual === null
                               ? 'Kamar sudah berstatus kosong'
                               : 'Kosongkan kamar dan checkout penghuni'}
@@ -195,7 +195,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                         </div>
                       </button>
 
-                      <div className="my-1 border-t border-slate-100" />
+                      <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
 
                       {/* 3. Toggle Status Perbaikan */}
                       <button
@@ -204,9 +204,9 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                           const newStatus = room.status_manual === 'PERBAIKAN' ? null : 'PERBAIKAN';
                           updateRoom(room.id, { status_manual: newStatus });
                         }}
-                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-slate-50 text-slate-700 cursor-pointer"
+                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300 cursor-pointer"
                       >
-                        <Wrench className="w-4 h-4 text-amber-600 shrink-0" />
+                        <Wrench className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>{room.status_manual === 'PERBAIKAN' ? 'Selesai Perbaikan (Normal)' : 'Tandai Dalam Perbaikan'}</span>
                       </button>
 
@@ -217,9 +217,9 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                           onClose();
                           onOpenQrCode?.(room);
                         }}
-                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-slate-50 text-slate-700 cursor-pointer"
+                        className="w-full text-left px-3 py-2 text-xs flex items-center gap-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300 cursor-pointer"
                       >
-                        <QrCode className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <QrCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>Lihat QR Lapor WhatsApp</span>
                       </button>
                     </div>

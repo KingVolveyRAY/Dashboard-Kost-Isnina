@@ -21,7 +21,7 @@ import {
 import { useKost } from '../context/KostContext';
 
 export const FacilitiesView: React.FC = () => {
-  const { currentUser, rooms, residents, updateRoom, showToast } = useKost();
+  const { currentUser, rooms, residents, occupancies, updateRoom, showToast } = useKost();
 
   const isOwnerOrAdmin = currentUser.role === 'PEMILIK' || currentUser.role === 'ADMIN';
 
@@ -51,16 +51,17 @@ export const FacilitiesView: React.FC = () => {
     );
   };
 
-  // Parking data
+  // Parking data: associate vehicle with active room occupancy
   const vehiclesWithTenants = residents
     .filter((res) => res.kendaraan)
     .map((res) => {
-      const room = rooms.find((r) =>
-        residents.some((resident) => resident.id === res.id)
+      const activeOcc = occupancies.find(
+        (o) => o.resident_id === res.id && o.tanggal_keluar === null
       );
+      const room = activeOcc ? rooms.find((r) => r.id === activeOcc.room_id) : null;
       return {
         ...res,
-        roomNumber: res.keterangan || (res.id.replace('res_', '')),
+        roomNumber: room ? `Kamar ${room.nomor}` : res.keterangan || '-',
       };
     });
 
