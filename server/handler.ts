@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { checkPassword, sessionUser, tokenHash } from './auth.ts';
+import { checkPassword, ManagerSetupError, sessionUser, tokenHash } from './auth.ts';
 import { loginSchema, lookupSchema, mutationSchema } from './commands.ts';
 import { applyCommand, RequestError, snapshot } from './domain.ts';
 import type { Store } from './store.ts';
@@ -8,6 +8,11 @@ import type { Store } from './store.ts';
 const cookieName = 'kost_session';
 const sessionAge = 60 * 60 * 24 * 7;
 const requestLimit = 768 * 1024;
+const databaseErrors = new Map([
+  ['28P01', { code: 'DATABASE_AUTH_FAILED', error: 'PostgreSQL menolak kredensial koneksi yang dipakai server.' }],
+  ['3D000', { code: 'DATABASE_NOT_FOUND', error: 'Database tujuan di DATABASE_URL tidak ditemukan.' }],
+  ['42501', { code: 'DATABASE_PERMISSION_DENIED', error: 'Pengguna database tidak memiliki izin yang diperlukan aplikasi.' }],
+]);
 
 type Request = IncomingMessage & { body?: unknown };
 
@@ -179,9 +184,16 @@ export function createHandler(store: Store, env: NodeJS.ProcessEnv, secure: bool
       return reply(res, 200, response);
     } catch (error) {
       if (error instanceof RequestError) return reply(res, error.status, { error: error.message });
+      if (error instanceof ManagerSetupError) {
+        return reply(res, 503, { code: 'MANAGER_SETUP_REQUIRED', error: error.message });
+      }
       // Database errors can include credential or user data, so retain only their error code.
-      console.error('Kost API error', error instanceof Error ? error.name : 'UnknownError', (error as { code?: string })?.code);
-      return reply(res, 503, { error: 'Penyimpanan belum dapat diakses. Coba lagi atau hubungi pengelola.' });
+      const errorCode = (error as { code?: string })?.code;
+      console.error('Kost API storage failure', error instanceof Error ? error.name : 'UnknownError', errorCode);
+      return reply(res, 503, databaseErrors.get(errorCode ?? '') ?? {
+        code: 'STORAGE_UNAVAILABLE',
+        error: 'Penyimpanan belum dapat diakses. Coba lagi atau hubungi pengelola.',
+      });
     }
   };
 }

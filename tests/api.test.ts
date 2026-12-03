@@ -19,6 +19,25 @@ type Result = {
   body: { snapshot?: Snapshot; applicationId?: string; application?: { status: string; reason?: string }; error?: string };
 };
 
+test('API melaporkan setup akun pengelola yang belum lengkap', async (t) => {
+  const server = createServer(createHandler({
+    storage: 'postgres',
+    read: async () => seedState({}),
+    write: async (change) => change(seedState({})),
+  }, {}, true));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const address = server.address();
+  assert(address && typeof address === 'object');
+
+  const response = await fetch('http://127.0.0.1:' + address.port + '/api/kost');
+  assert.equal(response.status, 503);
+  const body = await response.json();
+  assert.equal(body.code, 'MANAGER_SETUP_REQUIRED');
+  assert.match(body.error, /KOST_ADMIN_EMAIL dan KOST_ADMIN_PASSWORD/);
+});
+
 test('aplikasi, laporan, dan data kamar konsisten di sesi yang terpisah', async (t) => {
   const temp = mkdtempSync(join(tmpdir(), 'kost-tests-'));
   t.after(() => rmSync(temp, { recursive: true, force: true }));

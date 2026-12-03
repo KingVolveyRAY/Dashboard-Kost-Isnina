@@ -18,6 +18,10 @@ export function tokenHash(token: string) {
   return createHash('sha256').update(token).digest('hex');
 }
 
+export class ManagerSetupError extends Error {
+  readonly name = 'ManagerSetupError';
+}
+
 export function seedState(env: NodeJS.ProcessEnv): StoredState {
   const state: StoredState = {
     revision: 0,
@@ -36,13 +40,17 @@ export function seedState(env: NodeJS.ProcessEnv): StoredState {
     if (!manager.email && !manager.password) continue;
     const email = manager.email?.trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !manager.password || manager.password.length < 12 || manager.password.length > 128) {
-      throw new Error('Invalid manager bootstrap configuration. Provide an email and password of 12–128 characters.');
+      throw new ManagerSetupError('Isi email valid dan kata sandi 12–128 karakter untuk setiap akun pengelola yang dikonfigurasi.');
     }
-    if (state.data.users.some((user) => user.email === email)) throw new Error('Manager emails must be distinct.');
+    if (state.data.users.some((user) => user.email === email)) {
+      throw new ManagerSetupError('Gunakan alamat email yang berbeda untuk admin dan pemilik.');
+    }
     state.data.users.push({ id: manager.id, nama: manager.name, role: manager.role, email, no_hp: '' });
     state.passwords[manager.id] = hashPassword(manager.password);
   }
-  if (!state.data.users.length) throw new Error('Configure a manager account before initializing the database.');
+  if (!state.data.users.length) {
+    throw new ManagerSetupError('Akun pengelola awal belum diatur. Isi KOST_ADMIN_EMAIL dan KOST_ADMIN_PASSWORD di lingkungan server.');
+  }
   return state;
 }
 

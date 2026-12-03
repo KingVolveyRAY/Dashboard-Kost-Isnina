@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
-import { seedState } from './auth.ts';
+import { ManagerSetupError, seedState } from './auth.ts';
 import { createHandler } from './handler.ts';
 import { postgresStore } from './postgres.ts';
 import { sqliteStore } from './sqlite.ts';
@@ -20,7 +20,9 @@ export function kostApi(env: NodeJS.ProcessEnv): Plugin {
           console.error('Kost API setup:', error instanceof Error ? error.message : 'unknown error');
           res.statusCode = 503;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(JSON.stringify({ error: 'Konfigurasi penyimpanan belum siap.' }));
+          res.end(JSON.stringify({
+            error: error instanceof ManagerSetupError ? error.message : 'Konfigurasi penyimpanan belum siap.',
+          }));
           return;
         }
       }
