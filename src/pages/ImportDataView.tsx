@@ -1,3 +1,5 @@
+import { parse } from 'csv-parse/browser/esm/sync';
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
 import React, { useState } from 'react';
 import {
   AlertCircle,
@@ -13,7 +15,7 @@ import { useKost } from '../context/KostContext';
 import { BlockCode, Occupancy, Resident, Room, RoomType } from '../types';
 
 export const ImportDataView: React.FC = () => {
-  const { importInitialData, rooms, showToast } = useKost();
+  const { importInitialData, wifiZones, rooms, showToast, isSaving } = useKost();
 
   const [rawText, setRawText] = useState('');
   const [parsedRows, setParsedRows] = useState<any[]>([]);
@@ -38,63 +40,45 @@ export const ImportDataView: React.FC = () => {
   };
 
   const analyzeCsv = (content: string) => {
-    const lines = content.trim().split('\n');
-    if (lines.length < 2) {
-      setErrors(['Data CSV harus memiliki header dan minimal 1 baris data']);
-      setIsAnalyzed(true);
-      return;
-    }
-
-    const header = lines[0].split(',').map((h) => h.trim().toLowerCase());
-    const rowList: any[] = [];
-    const errList: string[] = [];
-    const warnList: string[] = [];
-    const seenRooms = new Set<string>();
-
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line) continue;
-      const parts = line.split(',').map((p) => p.trim());
-
-      const rowObj: any = {};
-      header.forEach((h, idx) => {
-        rowObj[h] = parts[idx] || '';
-      });
-
-      const nomor = rowObj.nomor;
-      if (!nomor) {
-        errList.push(`Baris ${i + 1}: Nomor kamar tidak boleh kosong.`);
-        continue;
-      }
-
-      if (seenRooms.has(nomor)) {
-        errList.push(`Baris ${i + 1}: Duplikasi nomor kamar "${nomor}" terdeteksi.`);
-      }
-      seenRooms.add(nomor);
-
-      const tipe = rowObj.tipe?.toUpperCase();
-      if (tipe !== 'AC' && tipe !== 'NON_AC') {
-        errList.push(`Baris ${i + 1} (Kamar ${nomor}): Tipe kamar harus 'AC' atau 'NON_AC' (ditemukan: "${rowObj.tipe}").`);
-      }
-
-      if (rowObj.keterangan?.toLowerCase().includes('satpam') || rowObj.jenis_hunian === 'NON_SEWA') {
-        rowObj.isNonSewa = true;
-      }
-
-      if (rowObj.penghuni && !rowObj.isNonSewa) {
-        rowObj.hasResident = true;
-      }
-
-      rowList.push(rowObj);
-    }
-
-    setParsedRows(rowList);
-    setErrors(errList);
-    setWarnings(warnList);
+    setParsedRows([]);
+    setWarnings([]);
     setIsAnalyzed(true);
+
+    try {
+      const rows = parse(content, { columns: (header: string[]) => header.map((value) => value.trim().toLowerCase()), skip_empty_lines: true, trim: true, bom: true }) as Record<string, string>[];
+      if (!rows.length) {
+        setErrors(['CSV harus memiliki header dan minimal satu baris data.']);
+        return;
+      }
+      const issues: string[] = [];
+      const seen = new Set<string>();
+      const parsed = rows.map((row, index) => {
+        const problem = (message: string) => issues.push('Baris ' + (index + 2) + ': ' + message);
+        const nomor = /^\d{1,4}$/.test(row.nomor || '') ? String(Number(row.nomor)).padStart(2, '0') : '';
+        const blok = row.blok?.toUpperCase();
+        const tipe = row.tipe?.toUpperCase();
+        const lantai = blok === 'C' || blok === 'PAV' ? null : Number(row.lantai);
+        const isNonSewa = row.jenis_hunian === 'NON_SEWA';
+        const hasResident = Boolean(row.penghuni);
+        const kapasitas = Number(row.kapasitas);
+        if (!nomor || seen.has(nomor)) problem('Nomor kamar tidak valid atau duplikat.');
+        seen.add(nomor);
+        if (!wifiZones.some((zone) => zone.block_code === blok && zone.lantai === lantai)) problem('Gedung atau lantai tidak memiliki zona WiFi.');
+        if (blok === 'AB' && row.gedung !== 'A' && row.gedung !== 'B') problem('Pilih Gedung A atau B untuk blok AB.');
+        if (tipe !== 'AC' && tipe !== 'NON_AC') problem('Tipe kamar harus AC atau NON_AC.');
+        if (!Number.isInteger(kapasitas) || kapasitas < (isNonSewa ? 0 : 1) || kapasitas > 30) problem('Masukkan kapasitas kamar yang valid.');
+        if (hasResident && (!['L', 'P'].includes(row.jenis_kelamin) || !['MENGHUNI', 'BARANG_SAJA'].includes(row.jenis_hunian) || isNonSewa)) problem('Periksa gender dan jenis hunian penghuni.');
+        return { ...row, nomor, blok, tipe, lantai, kapasitas, isNonSewa, hasResident };
+      });
+      setErrors(issues);
+      setParsedRows(parsed);
+      setWarnings([]);
+    } catch {
+      setErrors(['Format CSV tidak valid. Periksa header, pemisah, dan tanda kutip.']);
+    }
   };
 
-  const handleApplyImport = () => {
+  const handleApplyImport = async () => {
     if (errors.length > 0) {
       showToast('Perbaiki baris bermasalah sebelum menyimpan impor', 'error');
       return;
@@ -105,29 +89,19 @@ export const ImportDataView: React.FC = () => {
     const newOccs: Occupancy[] = [];
 
     parsedRows.forEach((row, idx) => {
-      const isNonSewa = row.isNonSewa || row.nomor === '28';
+      const isNonSewa = row.isNonSewa;
       const isBarangSaja = row.jenis_hunian === 'BARANG_SAJA';
 
-      let zoneId = 'AB_LT1';
-      if (row.blok === 'AB') {
-        zoneId = row.lantai === '1' ? 'AB_LT1' : row.lantai === '2' ? 'AB_LT2' : 'AB_LT3';
-      } else if (row.blok === 'C') {
-        zoneId = 'C_ALL';
-      } else if (row.blok === 'D') {
-        zoneId = row.lantai === '1' ? 'D_LT1' : row.lantai === '2' ? 'D_LT2' : 'D_LT3';
-      } else if (row.blok === 'E') {
-        zoneId = row.lantai === '1' ? 'E_LT1' : row.lantai === '2' ? 'E_LT2' : 'E_LT3';
-      } else {
-        zoneId = 'PAV';
-      }
+      const zone = wifiZones.find((item) => item.block_code === row.blok && item.lantai === row.lantai);
+      if (!zone) return;
 
       const roomObj: Room = {
         id: `rm_imp_${row.nomor}`,
         nomor: row.nomor,
         block_code: row.blok || 'AB',
-        gedung: row.gedung ? (row.gedung as any) : null,
-        lantai: row.lantai && row.lantai !== 'NULL' ? Number(row.lantai) : null,
-        wifi_zone_id: zoneId,
+        gedung: row.blok === 'AB' ? row.gedung : null,
+        lantai: row.lantai,
+        wifi_zone_id: zone.id,
         tipe: row.tipe as RoomType,
         kapasitas: isNonSewa ? 0 : Number(row.kapasitas) || 2,
         status_manual: isNonSewa ? 'NON_SEWA' : null,
@@ -142,7 +116,8 @@ export const ImportDataView: React.FC = () => {
           id: resId,
           nama: row.penghuni,
           tipe: row.tipe_penghuni === 'PENDAMPING' ? 'PENDAMPING' : 'UTAMA',
-          no_hp: '+628120000' + row.nomor,
+          no_hp: row.no_hp || '',
+          email: row.email || undefined,
           jenis_kelamin: row.jenis_kelamin === 'P' ? 'P' : 'L',
           keterangan: row.keterangan,
         };
@@ -153,31 +128,29 @@ export const ImportDataView: React.FC = () => {
           room_id: roomObj.id,
           resident_id: resId,
           jenis_hunian: isBarangSaja ? 'BARANG_SAJA' : 'MENGHUNI',
-          tanggal_masuk: '2026-08-01',
+          tanggal_masuk: row.tanggal_masuk || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', dateStyle: 'short' }).format(new Date()),
           tanggal_keluar: null,
         };
         newOccs.push(occObj);
       }
     });
 
-    importInitialData(newRooms, newResidents, newOccs);
+    await importInitialData(newRooms, newResidents, newOccs);
   };
 
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-          <FileSpreadsheet className="w-6 h-6 text-emerald-700" />
-          Impor Data Awal Kamar & Penghuni
-        </h1>
+        <RevealTitle className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2" icon={<FileSpreadsheet className="w-6 h-6 text-emerald-700" />
+          }>Impor Data Awal Kamar & Penghuni</RevealTitle>
         <p className="text-xs text-slate-500 mt-0.5">
           Muat daftar penghuni dari CSV / spreadsheet dengan pratinjau validasi kesalahan (IMP-01 s/d IMP-03)
         </p>
       </div>
 
       {/* CSV Input Panel */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+      <GlassCard className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
             Format CSV / Teks Terpisah Koma
@@ -220,7 +193,7 @@ export const ImportDataView: React.FC = () => {
             Validasi & Pratinjau
           </button>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Validation Result & Errors */}
       {isAnalyzed && (
@@ -253,6 +226,7 @@ export const ImportDataView: React.FC = () => {
 
               <button
                 onClick={handleApplyImport}
+                disabled={isSaving}
                 className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold shadow-xs transition-colors self-start sm:self-auto"
               >
                 Terapkan & Simpan Impor ke Database
@@ -261,7 +235,7 @@ export const ImportDataView: React.FC = () => {
           )}
 
           {/* Preview Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <GlassCard className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="p-4 bg-slate-50 border-b border-slate-200 font-bold text-xs text-slate-800">
               Pratinjau Data Impor ({parsedRows.length} Baris)
             </div>
@@ -295,7 +269,7 @@ export const ImportDataView: React.FC = () => {
                 </tbody>
               </table>
             </div>
-          </div>
+          </GlassCard>
         </div>
       )}
     </div>

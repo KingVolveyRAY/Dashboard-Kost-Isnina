@@ -1,3 +1,4 @@
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
 import React, { useState } from 'react';
 import {
   ArrowLeftRight,
@@ -121,11 +122,11 @@ export const ResidentsView: React.FC<{
     }
   };
 
-  const handleExecuteTransfer = (e: React.FormEvent) => {
+  const handleExecuteTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!transferResId || !targetRoomId) return;
 
-    const res = transferResidentRoom(transferResId, targetRoomId);
+    const res = await transferResidentRoom(transferResId, targetRoomId);
     if (res.success) {
       setTransferResId(null);
     } else {
@@ -145,9 +146,7 @@ export const ResidentsView: React.FC<{
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Daftar & Penempatan Penghuni
-          </h1>
+          <RevealTitle className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Daftar & Penempatan Penghuni</RevealTitle>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Pengelolaan penghuni utama, pendamping sekamar, dan pencatatan masa sewa
           </p>
@@ -165,7 +164,7 @@ export const ResidentsView: React.FC<{
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5 transition-colors">
+      <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5 transition-colors">
         {/* Row 1: Search Bar & Status Tabs */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Search Box with Clear Button */}
@@ -312,10 +311,10 @@ export const ResidentsView: React.FC<{
             </button>
           )}
         </div>
-      </div>
+      </GlassCard>
 
       {/* Resident List */}
-      <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
+      <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
         <div className="md:hidden px-4 py-2 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
           <span>💡 Geser tabel ke samping untuk info kamar & kontak</span>
           <span className="text-slate-400 text-[10px]">Swipe ➔</span>
@@ -520,12 +519,12 @@ export const ResidentsView: React.FC<{
             </tbody>
           </table>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Transfer Room Modal */}
       {transferResId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+          <GlassCard className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
             <h2 className="text-base font-bold text-slate-900 dark:text-white mb-1">Pindah Kamar Penghuni</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               Pilih kamar baru yang memiliki kapasitas kosong
@@ -574,7 +573,7 @@ export const ResidentsView: React.FC<{
                 </button>
               </div>
             </form>
-          </div>
+          </GlassCard>
         </div>
       )}
     </div>

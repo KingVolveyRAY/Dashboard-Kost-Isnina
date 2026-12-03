@@ -1,3 +1,4 @@
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
 import React, { useState } from 'react';
 import {
   AlertCircle,
@@ -38,17 +39,10 @@ export const FacilitiesView: React.FC = () => {
     setIsEditingMeter(true);
   };
 
-  const handleSaveMeter = () => {
+  const handleSaveMeter = async () => {
     if (!myRoom) return;
-    const cleanMeter = meterInput.trim();
-    updateRoom(myRoom.id, { nomor_meter_listrik: cleanMeter || undefined });
-    setIsEditingMeter(false);
-    showToast(
-      cleanMeter
-        ? `Nomor kWh meter PLN Kamar ${myRoom.nomor} berhasil diperbarui!`
-        : `Nomor kWh meter PLN Kamar ${myRoom.nomor} telah dikosongkan.`,
-      'success'
-    );
+    const result = await updateRoom(myRoom.id, { nomor_meter_listrik: meterInput.trim() });
+    if (result.success) setIsEditingMeter(false);
   };
 
   // Parking data: associate vehicle with active room occupancy
@@ -77,9 +71,7 @@ export const FacilitiesView: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Fasilitas Bersama, Parkir & Token Listrik
-        </h1>
+        <RevealTitle className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Fasilitas Bersama, Parkir & Token Listrik</RevealTitle>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Tata tertib penggunaan sarana, kuota parkiran, dan panduan pengisian token listrik mandiri
         </p>
@@ -259,7 +251,7 @@ export const FacilitiesView: React.FC = () => {
       {/* FAC-01 & FAC-02: FASILITAS BERSAMA & TATA TERTIB */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Lantai 4: Cuci, Jemur & Dapur */}
-        <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
+        <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
           <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border dark:border-blue-800/40">
             <WashingMachine className="w-5 h-5" />
           </div>
@@ -281,10 +273,10 @@ export const FacilitiesView: React.FC = () => {
               <strong>Aturan:</strong> Harap segera angkat jemuran kering maksimal 24 jam agar gantungan cukup bagi penghuni lain.
             </p>
           </div>
-        </div>
+        </GlassCard>
 
         {/* Lantai 4: Dapur Bersama */}
-        <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
+        <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
           <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center border dark:border-amber-800/40">
             <UtensilsCrossed className="w-5 h-5" />
           </div>
@@ -306,10 +298,10 @@ export const FacilitiesView: React.FC = () => {
               Pastikan kenop kompor selalu tertutup rapat demi keamanan kebakaran.
             </p>
           </div>
-        </div>
+        </GlassCard>
 
         {/* Lantai 1: Kulkas Bersama */}
-        <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
+        <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
           <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center border dark:border-purple-800/40">
             <Refrigerator className="w-5 h-5" />
           </div>
@@ -331,11 +323,11 @@ export const FacilitiesView: React.FC = () => {
               Pembersihan kulkas berkala setiap hari Minggu (makanan basi akan dibuang).
             </p>
           </div>
-        </div>
+        </GlassCard>
       </div>
 
       {/* PENGUMUMAN DARI IBU KOST */}
-      <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
+      <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3 transition-colors">
         <div className="flex items-center gap-2">
           <Bell className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">Pengumuman & Pemberitahuan Ibu Kost</h2>
@@ -350,7 +342,7 @@ export const FacilitiesView: React.FC = () => {
             Diberitahukan kepada seluruh penghuni Gedung A, B, C, D, E, dan Paviliun bahwa pembersihan tandon air dijadwalkan pada hari Sabtu pukul 09.00 - 11.00 WIB. Aliran air akan dimatikan sementara selama kuras tangki berlangsung.
           </p>
         </div>
-      </div>
+      </GlassCard>
     </div>
   );
 };

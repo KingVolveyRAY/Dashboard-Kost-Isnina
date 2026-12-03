@@ -1,3 +1,4 @@
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
 import React, { useState } from 'react';
 import {
   AlertTriangle,
@@ -29,6 +30,9 @@ export const WifiReportsView: React.FC = () => {
     getZoneStatus,
     whatsAppRecipients,
     showToast,
+    isSaving,
+    reportLink,
+    setActiveTab,
   } = useKost();
 
   const isOwnerOrAdmin = currentUser.role === 'PEMILIK' || currentUser.role === 'ADMIN';
@@ -47,6 +51,7 @@ export const WifiReportsView: React.FC = () => {
 
   // Status update modal for admin
   const [editingReportId, setEditingReportId] = useState<string | null>(null);
+  const [editingVersion, setEditingVersion] = useState<string>();
   const [newStatus, setNewStatus] = useState<WifiReportStatus>('DITERIMA');
   const [catatanPenanganan, setCatatanPenanganan] = useState('');
 
@@ -56,52 +61,55 @@ export const WifiReportsView: React.FC = () => {
 
   // Check if selected zone in form already has an open report (WIFI-05)
   const openReportsInSelectedZone = wifiReports.filter(
-    (r) => r.wifi_zone_id === selectedZoneId && ['BARU', 'DITERIMA', 'DIPROSES'].includes(r.status)
+    (r) => r.wifi_zone_id === (isOwnerOrAdmin ? selectedZoneId : defaultZoneId) && ['BARU', 'DITERIMA', 'DIPROSES'].includes(r.status)
   );
 
+  const linkedId = reportLink?.tab === 'wifi' ? reportLink.id : undefined;
   const filteredReports = wifiReports.filter((r) => {
+    if (linkedId) return r.id === linkedId;
     if (filterZone !== 'ALL' && r.wifi_zone_id !== filterZone) return false;
     if (filterStatus !== 'ALL' && r.status !== filterStatus) return false;
     return true;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deskripsi.trim()) {
       showToast('Mohon berikan rincian singkat gangguan', 'error');
       return;
     }
 
-    addWifiReport(selectedZoneId, issueType, deskripsi.trim());
+    const result = await addWifiReport(isOwnerOrAdmin ? selectedZoneId : defaultZoneId, issueType, deskripsi.trim());
+    if (!result.success) return;
     setDeskripsi('');
     setShowForm(false);
   };
 
   const handleOpenEditStatus = (r: (typeof wifiReports)[0]) => {
     setEditingReportId(r.id);
+    setEditingVersion(r.updated_at);
     setNewStatus(r.status);
     setCatatanPenanganan(r.catatan || '');
   };
 
-  const handleSaveStatus = (e: React.FormEvent) => {
+  const handleSaveStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingReportId) return;
 
-    updateWifiReportStatus(editingReportId, newStatus, catatanPenanganan.trim() || undefined);
-    setEditingReportId(null);
+    const result = await updateWifiReportStatus(editingReportId, newStatus, catatanPenanganan.trim(), editingVersion);
+    if (result.success) setEditingReportId(null);
   };
 
   return (
     <div className="space-y-6 pb-12">
+      {linkedId && <button type="button" className="glass-secondary" onClick={() => setActiveTab('wifi')}>Tampilkan semua laporan WiFi</button>}
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Wifi className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-            Laporan & Pemantauan WiFi (11 Zona)
-          </h1>
+          <RevealTitle className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2" icon={<Wifi className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+            }>Laporan & Pemantauan WiFi (11 Zona)</RevealTitle>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Pelaporan cepat router, dukungan +1 untuk cegah laporan ganda, dan auto WhatsApp ke Ibu Kost
+            Pantau gangguan router dan dukung laporan aktif di zona Anda.
           </p>
         </div>
 
@@ -115,7 +123,7 @@ export const WifiReportsView: React.FC = () => {
       </div>
 
       {/* 11 Zones Visual Status Matrix */}
-      <div className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
+      <GlassCard className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Kondisi Terkini 11 Router / Zona WiFi Kost
@@ -163,10 +171,10 @@ export const WifiReportsView: React.FC = () => {
             );
           })}
         </div>
-      </div>
+      </GlassCard>
 
       {/* Filter and List of Reports */}
-      <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
+      <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
         {/* Filter bar */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
@@ -291,7 +299,8 @@ export const WifiReportsView: React.FC = () => {
                       {/* +1 Support Button (WIFI-05) */}
                       {['BARU', 'DITERIMA', 'DIPROSES'].includes(report.status) && (
                         <button
-                          onClick={() => supportWifiReport(report.id)}
+                          disabled={isSaving || isSupportedByMe || report.reporter_id === currentUser.id}
+                          onClick={() => void supportWifiReport(report.id)}
                           className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                             isSupportedByMe
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border dark:border-emerald-800/40'
@@ -321,12 +330,12 @@ export const WifiReportsView: React.FC = () => {
             })
           )}
         </div>
-      </div>
+      </GlassCard>
 
       {/* WIFI REPORT CREATION MODAL (< 1 Minute Submission Form) */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
+          <GlassCard className="bg-white dark:bg-slate-900 rounded-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Wifi className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -356,7 +365,8 @@ export const WifiReportsView: React.FC = () => {
                   Pilih Zona WiFi Router
                 </label>
                 <select
-                  value={selectedZoneId}
+                  value={isOwnerOrAdmin ? selectedZoneId : defaultZoneId}
+                  disabled={!isOwnerOrAdmin}
                   onChange={(e) => setSelectedZoneId(e.target.value)}
                   className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs font-semibold"
                 >
@@ -414,7 +424,7 @@ export const WifiReportsView: React.FC = () => {
 
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Otomatis terkirim ke WhatsApp Ibu Kost
+                  Draf WhatsApp tersedia untuk pengelola
                 </span>
                 <div className="flex gap-2">
                   <button
@@ -426,6 +436,7 @@ export const WifiReportsView: React.FC = () => {
                   </button>
                   <button
                     type="submit"
+                  disabled={isSaving}
                     className="px-4 py-2.5 min-h-[44px] bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
                   >
                     Kirim Laporan
@@ -433,20 +444,20 @@ export const WifiReportsView: React.FC = () => {
                 </div>
               </div>
             </form>
-          </div>
+          </GlassCard>
         </div>
       )}
 
       {/* EDIT STATUS MODAL FOR ADMIN */}
       {editingReportId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs">
+          <GlassCard className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs">
             <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Tindak Lanjut Laporan WiFi</h2>
             <form onSubmit={handleSaveStatus} className="space-y-3">
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Penanganan</label>
                 <select
-                  value={newStatus}
+                  aria-label="Status penanganan WiFi" value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value as any)}
                   className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 >
@@ -479,13 +490,14 @@ export const WifiReportsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
+                  disabled={isSaving}
                   className="px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
                 >
                   Simpan Status
                 </button>
               </div>
             </form>
-          </div>
+          </GlassCard>
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
+import React, { useState } from 'react';
 import {
   Calendar,
   CheckCircle2,
@@ -15,69 +16,10 @@ import {
   Users,
 } from 'lucide-react';
 import { useKost } from '../context/KostContext';
-import { getAllProfiles, SupabaseUserProfile } from '../lib/supabase';
-import { User } from '../types';
-
 export const RegisteredUsersView: React.FC = () => {
-  const { users, currentUser, isSupabaseActive, showToast } = useKost();
-
-  const [profiles, setProfiles] = useState<SupabaseUserProfile[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const { users: mergedUserList, currentUser, storage, refresh } = useKost();
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'PENGHUNI' | 'ADMIN' | 'PEMILIK'>('ALL');
-
-  const fetchProfiles = async () => {
-    setIsLoading(true);
-    try {
-      const res = await getAllProfiles();
-      if (res.success && res.data.length > 0) {
-        setProfiles(res.data);
-      } else {
-        // Fallback to local users mapped to profile format
-        const fallbackProfiles: SupabaseUserProfile[] = users.map((u) => ({
-          id: u.id,
-          nama: u.nama,
-          email: u.email,
-          role: u.role,
-          no_hp: u.no_hp,
-          kamar_nomor: u.kamar_nomor,
-          created_at: new Date().toISOString(),
-        }));
-        setProfiles(fallbackProfiles);
-      }
-    } catch {
-      showToast('Gagal menyinkronkan data profil dari server.', 'error');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProfiles();
-  }, []);
-
-  // Merge Supabase profiles with any local registered users without duplicate emails
-  const allUsersMap = new Map<string, SupabaseUserProfile>();
-
-  // Add local users first
-  users.forEach((u) => {
-    allUsersMap.set(u.email.toLowerCase(), {
-      id: u.id,
-      nama: u.nama,
-      email: u.email,
-      role: u.role,
-      no_hp: u.no_hp,
-      kamar_nomor: u.kamar_nomor,
-      created_at: undefined,
-    });
-  });
-
-  // Overwrite/enrich with Supabase cloud profiles
-  profiles.forEach((p) => {
-    allUsersMap.set(p.email.toLowerCase(), p);
-  });
-
-  const mergedUserList = Array.from(allUsersMap.values());
 
   // Filter based on search query and role filter
   const filteredUsers = mergedUserList.filter((u) => {
@@ -86,7 +28,7 @@ export const RegisteredUsersView: React.FC = () => {
       !q ||
       u.nama.toLowerCase().includes(q) ||
       u.email.toLowerCase().includes(q) ||
-      u.no_hp.replace(/\D/g, '').includes(q.replace(/\D/g, '')) ||
+      (/^\+?[\d\s()-]+$/.test(q) && u.no_hp.includes(q.replace(/\D/g, ''))) ||
       (u.kamar_nomor && u.kamar_nomor.includes(q));
 
     const matchRole = roleFilter === 'ALL' || u.role === roleFilter;
@@ -106,9 +48,7 @@ export const RegisteredUsersView: React.FC = () => {
             <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
               <UserCheck className="w-4 h-4" />
             </div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-              Manajemen Akun Terdaftar
-            </h1>
+            <RevealTitle className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Manajemen Akun Terdaftar</RevealTitle>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
               Khusus Admin
             </span>
@@ -119,18 +59,18 @@ export const RegisteredUsersView: React.FC = () => {
         </div>
 
         <button
-          onClick={fetchProfiles}
-          disabled={isLoading}
+          onClick={() => void refresh()}
+
           className="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 disabled:opacity-50"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <RefreshCw className="w-3.5 h-3.5" />
           Segarkan Data
         </button>
       </div>
 
       {/* Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <GlassCard className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
             <span className="text-xs font-semibold">Total Terdaftar</span>
             <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -139,9 +79,9 @@ export const RegisteredUsersView: React.FC = () => {
             {mergedUserList.length}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">Akun di sistem database</p>
-        </div>
+        </GlassCard>
 
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <GlassCard className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
             <span className="text-xs font-semibold">Akun Penghuni</span>
             <DoorOpen className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
@@ -150,9 +90,9 @@ export const RegisteredUsersView: React.FC = () => {
             {totalPenghuni}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">Mahasiswa / Penyewa</p>
-        </div>
+        </GlassCard>
 
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <GlassCard className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
             <span className="text-xs font-semibold">Akun Admin</span>
             <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -161,23 +101,23 @@ export const RegisteredUsersView: React.FC = () => {
             {totalAdmin}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">Pengelola sistem</p>
-        </div>
+        </GlassCard>
 
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <GlassCard className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1.5">
             <span className="text-xs font-semibold">Status Cloud</span>
             <Database className="w-4 h-4 text-teal-600 dark:text-teal-400" />
           </div>
           <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-2">
             <CheckCircle2 className="w-4 h-4" />
-            <span>{isSupabaseActive ? 'Supabase Terhubung' : 'Mode Offline'}</span>
+            <span>{storage === 'postgres' ? 'PostgreSQL' : 'SQLite lokal'}</span>
           </div>
           <p className="text-[11px] text-slate-400 mt-1.5">Real-time sync aktif</p>
-        </div>
+        </GlassCard>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+      <GlassCard className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
@@ -227,10 +167,10 @@ export const RegisteredUsersView: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Users List Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <GlassCard className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {filteredUsers.length === 0 ? (
           <div className="p-8 text-center text-slate-500 dark:text-slate-400 space-y-2">
             <Users className="w-8 h-8 mx-auto text-slate-400 opacity-60" />
@@ -379,7 +319,7 @@ export const RegisteredUsersView: React.FC = () => {
           </div>
         </>
       )}
-      </div>
+      </GlassCard>
     </div>
   );
 };

@@ -30,6 +30,7 @@ export interface User {
   no_hp: string;
   kamar_nomor?: string;
   avatar_url?: string;
+  created_at?: string;
 }
 
 export interface WifiZone {
@@ -65,7 +66,6 @@ export interface Resident {
   tipe: ResidentType;
   no_hp: string;
   email?: string;
-  password?: string;
   jenis_kelamin: 'L' | 'P';
   kampus_jurusan?: string;
   kontak_darurat?: string;
@@ -165,6 +165,6 @@ export interface PendingResidentApproval {
     jenis: 'MOTOR' | 'MOBIL';
     plat: string;
   };
-  password?: string;
   status: 'PENDING' | 'DISETUJUI' | 'DITOLAK';
+  alasan_penolakan?: string;
 }

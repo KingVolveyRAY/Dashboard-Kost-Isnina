@@ -35,7 +35,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
   onClose,
   initialGender = 'L',
 }) => {
-  const { rooms, registerNewResidentApplicant, getRoomOccupancy, pendingApprovals, residents, occupancies } = useKost();
+  const { rooms, registerNewResidentApplicant, getRoomOccupancy, lookupApplication } = useKost();
 
   const [activeTab, setActiveTab] = useState<'DAFTAR' | 'CEK_STATUS'>('DAFTAR');
 
@@ -56,10 +56,11 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
 
   // Status Check State
   const [checkQuery, setCheckQuery] = useState('');
+  const [checkPhone, setCheckPhone] = useState('');
+  const [isChecking, setIsChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<{
     found: boolean;
     type?: 'APPROVED' | 'PENDING' | 'REJECTED';
-    data?: any;
     message?: string;
   } | null>(null);
 
@@ -93,10 +94,10 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
 
     // Check capacity
     const occ = getRoomOccupancy(r.id);
-    return occ.count < r.kapasitas;
+    return jenisHunian === 'BARANG_SAJA' || occ.count < r.kapasitas;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
@@ -123,96 +124,56 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const res = registerNewResidentApplicant({
-        nama,
-        email: email || `${nama.toLowerCase().replace(/\s+/g, '')}@mhs.uinjkt.ac.id`,
-        no_hp: noHp,
-        jenis_kelamin: jenisKelamin,
-        kampus_jurusan: kampusJurusan,
-        target_room_id: targetRoomId,
-        tipe: tipePenghuni,
-        jenis_hunian: jenisHunian,
-        password: password || '123456',
-        catatan,
-        kendaraan:
-          jenisKendaraan !== 'NONE'
-            ? {
-                jenis: jenisKendaraan,
-                plat: platNomor.trim().toUpperCase() || 'Belum ada plat',
-              }
-            : undefined,
+    const res = await registerNewResidentApplicant({
+      nama,
+      email,
+      no_hp: noHp,
+      jenis_kelamin: jenisKelamin,
+      kampus_jurusan: kampusJurusan,
+      target_room_id: targetRoomId,
+      tipe: tipePenghuni,
+      jenis_hunian: jenisHunian,
+      password,
+      catatan,
+      kendaraan: jenisKendaraan !== 'NONE' ? { jenis: jenisKendaraan, plat: platNomor.trim().toUpperCase() || 'Belum ada plat' } : undefined,
+    });
+
+    setIsSubmitting(false);
+    if (res.success && res.applicationId) {
+      setCheckQuery(res.applicationId);
+      setCheckPhone(noHp);
+      setRegisteredSuccess({
+        nama, kamarNomor: targetRoom.nomor, gedung: targetRoom.block_code,
+        noHp, tipe: targetRoom.tipe, approvalId: res.applicationId,
       });
-
-      setIsSubmitting(false);
-
-      if (res.success && res.approvalId) {
-        setRegisteredSuccess({
-          nama,
-          kamarNomor: targetRoom.nomor,
-          gedung: targetRoom.block_code,
-          noHp,
-          tipe: targetRoom.tipe,
-          approvalId: res.approvalId,
-        });
-      } else {
-        setErrorMessage(res.error || 'Pendaftaran gagal');
-      }
-    }, 300);
+      setPassword('');
+    } else {
+      setErrorMessage(res.error || 'Pendaftaran gagal');
+    }
   };
 
-  const handleCheckStatus = (e: React.FormEvent) => {
+  const handleCheckStatus = async (e: React.FormEvent) => {
     e.preventDefault();
-    const query = checkQuery.trim().toLowerCase();
-    if (!query) return;
-
-    // 1. Check pending approvals
-    const pending = pendingApprovals.find(
-      (p) =>
-        p.email.toLowerCase() === query ||
-        p.no_hp.replace(/\D/g, '') === query.replace(/\D/g, '') ||
-        p.nama.toLowerCase().includes(query)
-    );
-
-    if (pending) {
-      setCheckResult({
-        found: true,
-        type: 'PENDING',
-        data: pending,
-        message: `Pendaftaran atas nama ${pending.nama} untuk Kamar ${pending.target_room_nomor} (Gedung ${pending.target_room_block}) sedang MENUNGGU VERIFIKASI Ibu Kost.`,
-      });
-      return;
+    setIsChecking(true);
+    setCheckResult(null);
+    try {
+      const result = await lookupApplication(checkQuery.trim(), checkPhone);
+      const type = result.status === 'DISETUJUI' ? 'APPROVED' : result.status === 'DITOLAK' ? 'REJECTED' : 'PENDING';
+      const roomName = 'Kamar ' + result.roomNumber;
+      const message = type === 'APPROVED' ? roomName + ' disetujui. Masuk menggunakan email atau nomor WhatsApp dan kata sandi Anda.' :
+        type === 'REJECTED' ? 'Pengajuan ' + roomName + ' ditolak. ' + (result.reason || '') :
+        'Pengajuan ' + roomName + ' sedang menunggu verifikasi pengelola.';
+      setCheckResult({ found: true, type, message });
+    } catch (error) {
+      setCheckResult({ found: false, message: error instanceof Error ? error.message : 'Status belum dapat diperiksa.' });
+    } finally {
+      setIsChecking(false);
     }
-
-    // 2. Check already approved & active residents
-    const active = residents.find(
-      (r) =>
-        r.email?.toLowerCase() === query ||
-        r.no_hp.replace(/\D/g, '') === query.replace(/\D/g, '') ||
-        r.nama.toLowerCase().includes(query)
-    );
-
-    if (active) {
-      const occ = occupancies.find((o) => o.resident_id === active.id && o.tanggal_keluar === null);
-      const room = occ ? rooms.find((rm) => rm.id === occ.room_id) : null;
-      setCheckResult({
-        found: true,
-        type: 'APPROVED',
-        data: { ...active, room },
-        message: `Selamat! Pendaftaran atas nama ${active.nama} telah DISETUJUI dan aktif di Kamar ${room?.nomor || '??'}. Anda sudah bisa login ke dashboard penghuni!`,
-      });
-      return;
-    }
-
-    setCheckResult({
-      found: false,
-      message: 'Data pendaftaran tidak ditemukan. Pastikan nomor WhatsApp atau nama yang Anda masukkan sesuai saat mendaftar.',
-    });
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-4 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[92vh] overflow-y-auto transition-colors">
+      <div data-lenis-prevent className="glass-panel bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-4 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[92vh] overflow-y-auto transition-colors">
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -296,7 +257,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                 <div className="p-4 bg-slate-50 dark:bg-slate-950/60 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-left max-w-md mx-auto space-y-2">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Nomor Registrasi:</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">#{registeredSuccess.approvalId.slice(-6).toUpperCase()}</span>
+                    <span className="font-mono break-all font-bold text-slate-900 dark:text-white">{registeredSuccess.approvalId}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Kamar Pilihan:</span>
@@ -446,6 +407,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                     <div className="relative">
                       <input
                         type="email"
+                        required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="nama@mhs.uinjkt.ac.id"
@@ -572,48 +534,21 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      {jenisKendaraan !== 'NONE' ? 'Plat Nomor Kendaraan' : 'PIN Akses Login'}
+                  {jenisKendaraan !== 'NONE' && (
+                    <label className="grid gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                      Plat nomor kendaraan
+                      <input className="glass-field font-mono" value={platNomor}
+                        onChange={(e) => setPlatNomor(e.target.value)} placeholder="Contoh: B 1234 XYZ" />
                     </label>
-                    {jenisKendaraan !== 'NONE' ? (
-                      <input
-                        type="text"
-                        value={platNomor}
-                        onChange={(e) => setPlatNomor(e.target.value)}
-                        placeholder="Contoh: B 1234 XYZ"
-                        className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono uppercase text-base sm:text-xs"
-                      />
-                    ) : (
-                      <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Default: 123456"
-                        className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
-                      />
-                    )}
-                  </div>
+                  )}
                 </div>
 
-                {/* Password input if vehicle is selected */}
-                {jenisKendaraan !== 'NONE' && (
-                  <div>
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Buat PIN / Password Akses Dashboard (6 karakter)
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Default PIN: 123456"
-                        className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-emerald-500"
-                      />
-                      <Lock className="w-4 h-4 absolute left-2.5 top-3.5 sm:top-3 text-slate-400" />
-                    </div>
-                  </div>
-                )}
+                <label className="grid gap-1 font-semibold text-slate-700 dark:text-slate-300">
+                  Buat kata sandi (minimal 8 karakter)
+                  <input className="glass-field" type="password" value={password}
+                    onChange={(e) => setPassword(e.target.value)} autoComplete="new-password"
+                    required minLength={8} maxLength={128} />
+                </label>
 
                 {/* Notes */}
                 <div>
@@ -660,7 +595,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
             <form onSubmit={handleCheckStatus} className="space-y-3">
               <div>
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Masukkan Nomor WhatsApp atau Nama Anda saat mendaftar:
+                  Kode pengajuan dan nomor WhatsApp saat mendaftar
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
@@ -668,7 +603,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                       type="text"
                       value={checkQuery}
                       onChange={(e) => setCheckQuery(e.target.value)}
-                      placeholder="Contoh: 08123456789 atau nama Anda"
+                      placeholder="Kode pengajuan" aria-label="Kode pengajuan"
                       className="w-full p-2.5 pl-8 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs outline-none focus:border-indigo-500"
                       required
                     />
@@ -676,11 +611,14 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   </div>
                   <button
                     type="submit"
+                    disabled={isChecking}
                     className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl cursor-pointer shadow-xs transition-colors shrink-0"
                   >
-                    Periksa
+                    {isChecking ? 'Memeriksa…' : 'Periksa'}
                   </button>
                 </div>
+                <input type="tel" value={checkPhone} onChange={(e) => setCheckPhone(e.target.value)}
+                  placeholder="Nomor WhatsApp" aria-label="Nomor WhatsApp saat mendaftar" className="glass-field mt-2 w-full" required />
               </div>
             </form>
 
@@ -697,14 +635,14 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         {checkResult.message}
                       </p>
                       <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 rounded-xl border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-900 dark:text-emerald-200">
-                        Gunakan nomor kamar atau nomor WhatsApp Anda untuk masuk di halaman login utama.
+                        Gunakan email atau nomor WhatsApp untuk masuk ke dashboard.
                       </div>
                     </div>
                   ) : (
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
                         <Clock className="w-5 h-5" />
-                        <span>Menunggu Konfirmasi Pengelola</span>
+                        <span>{checkResult.type === 'REJECTED' ? 'Pengajuan ditolak' : 'Menunggu konfirmasi pengelola'}</span>
                       </div>
                       <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                         {checkResult.message}

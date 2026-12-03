@@ -49,7 +49,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-20 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-2xs h-16 transition-colors">
+    <header className="glass-topbar sticky top-0 z-20 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-2xs h-16 transition-colors">
       <div className="px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 overflow-hidden">
         {/* Left: Mobile Menu Toggle + Breadcrumbs */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">

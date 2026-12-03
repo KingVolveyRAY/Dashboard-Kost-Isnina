@@ -1,12 +1,14 @@
-import { DamageReport, NotificationLog, WhatsAppRecipient, WifiReport } from '../types';
+import type { DamageReport, WifiReport } from '../types/index.ts';
 
 export function formatWhatsAppMessage(
   type: 'WIFI' | 'KERUSAKAN',
   report: WifiReport | DamageReport,
-  zoneName?: string
+  zoneName?: string,
+  siteUrl = typeof window === 'undefined' ? '' : window.location.origin
 ): string {
-  const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  const date = new Date(report.created_at);
+  const timeStr = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+  const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
   if (type === 'WIFI') {
     const r = report as WifiReport;
@@ -20,7 +22,7 @@ export function formatWhatsAppMessage(
 🕒 *Waktu:* ${dateStr}, ${timeStr} WIB
 
 👉 *Buka Dashboard untuk Tindak Lanjut:*
-https://kostisnina.id/laporan/wifi/${r.id}`;
+${siteUrl}/laporan/wifi/${r.id}`;
   } else {
     const r = report as DamageReport;
     const isTinggi = r.urgensi === 'TINGGI';
@@ -38,7 +40,7 @@ ${urgencyBadge}
 🕒 *Waktu:* ${dateStr}, ${timeStr} WIB
 
 👉 *Buka Dashboard untuk Jadwalkan / Tangani:*
-https://kostisnina.id/laporan/kerusakan/${r.id}`;
+${siteUrl}/laporan/kerusakan/${r.id}`;
   }
 }
 
@@ -49,31 +51,4 @@ export function createWhatsAppWebUrl(phone: string, text: string): string {
     cleanPhone = '62' + cleanPhone.slice(1);
   }
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
-}
-
-export function dispatchWhatsAppNotification(
-  type: 'WIFI' | 'KERUSAKAN',
-  report: WifiReport | DamageReport,
-  recipients: WhatsAppRecipient[],
-  zoneName?: string
-): NotificationLog[] {
-  const activeRecipients = recipients.filter((r) => r.aktif);
-  const logs: NotificationLog[] = [];
-
-  for (const r of activeRecipients) {
-    const message = formatWhatsAppMessage(type, report, zoneName);
-    logs.push({
-      id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      report_type: type,
-      report_id: report.id,
-      recipient_nama: r.nama,
-      recipient_no: r.no_whatsapp,
-      channel: 'WHATSAPP',
-      pesan: message,
-      status: 'TERKIRIM',
-      waktu: new Date().toISOString(),
-    });
-  }
-
-  return logs;
 }

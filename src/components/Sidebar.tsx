@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 border-r border-slate-200 dark:border-slate-800 transition-colors overflow-hidden">
+    <div className="glass-sidebar flex flex-col h-full bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 border-r border-slate-200 dark:border-slate-800 transition-colors overflow-hidden">
       {/* Brand Header & Quick Badge (Fixed Top) */}
       <div className="shrink-0">
         <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">

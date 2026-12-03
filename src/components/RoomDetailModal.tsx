@@ -79,14 +79,14 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
     setIsEditing(true);
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateRoom(room.id, {
-      nomor_meter_listrik: meterInput.trim() || undefined,
-      keterangan: notesInput.trim() || undefined,
+    const result = await updateRoom(room.id, {
+      nomor_meter_listrik: meterInput.trim(),
+      keterangan: notesInput.trim(),
       status_manual: statusManualInput,
     });
-    setIsEditing(false);
+    if (result.success) setIsEditing(false);
   };
 
   const copyMeterNumber = () => {
@@ -639,7 +639,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 onOpenQrCode?.(room);
               }}
               className="flex items-center gap-1.5 text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 px-3.5 py-2 min-h-[40px] rounded-xl font-bold transition-colors cursor-pointer shadow-2xs"
-              title="Lihat dan cetak QR Code lapor kendala via WhatsApp"
+              title="Lihat dan cetak QR laporan kamar"
             >
               <QrCode className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
               QR Lapor WhatsApp

@@ -60,7 +60,7 @@ export const AddResidentModal: React.FC<AddResidentModalProps> = ({
   const hasGenderMismatch =
     (isPutraBlock && jenisKelamin === 'P') || (isPutriBlock && jenisKelamin === 'L');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (tipe === 'UTAMA' && !nama.trim()) {
@@ -79,7 +79,7 @@ export const AddResidentModal: React.FC<AddResidentModalProps> = ({
       kendaraan: hasVehicle ? { jenis: vehicleType, plat: vehiclePlate.trim() } : undefined,
     };
 
-    const res = addResident(resData, roomId, jenisHunian);
+    const res = await addResident(resData, roomId, jenisHunian);
     if (res.success) {
       onClose();
       // Reset form

@@ -1,3 +1,4 @@
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
 import React, { useState } from 'react';
 import {
   AlertCircle,
@@ -80,7 +81,7 @@ export const RoomsView: React.FC<{
     return true;
   });
 
-  const handleCreateRoom = (e: React.FormEvent) => {
+  const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newRoomNumber.trim()) {
       showToast('Nomor kamar harus diisi', 'error');
@@ -107,7 +108,7 @@ export const RoomsView: React.FC<{
     }
 
     const newRoom: Room = {
-      id: `rm_${Date.now()}`,
+      id: crypto.randomUUID(),
       nomor: newRoomNumber.trim(),
       block_code: newRoomBlock,
       gedung: newRoomBlock === 'AB' ? newRoomBuilding : null,
@@ -120,9 +121,8 @@ export const RoomsView: React.FC<{
     };
 
     // We can add it using context
-    updateRoom(newRoom.id, newRoom);
-    setShowAddRoomModal(false);
-    showToast(`Kamar ${newRoom.nomor} berhasil ditambahkan!`, 'success');
+    const result = await updateRoom(newRoom.id, newRoom);
+    if (result.success) setShowAddRoomModal(false);
   };
 
   return (
@@ -130,9 +130,7 @@ export const RoomsView: React.FC<{
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Daftar & Manajemen Kamar
-          </h1>
+          <RevealTitle className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Daftar & Manajemen Kamar</RevealTitle>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Total {rooms.length} kamar terdata · Pemantauan kapasitas, tipe, dan meter listrik
           </p>
@@ -168,7 +166,7 @@ export const RoomsView: React.FC<{
 
       {/* Filter and Search Bar */}
       {/* Filter and Search Bar */}
-      <div className="p-3.5 sm:p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
+      <GlassCard className="p-3.5 sm:p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Search Box */}
           <div className="relative w-full md:w-72">
@@ -258,7 +256,7 @@ export const RoomsView: React.FC<{
             </button>
           )}
         </div>
-      </div>
+      </GlassCard>
 
       {/* Mobile Card List (Optimized for Android Touch & Thumb Scrolling) */}
       <div className="md:hidden space-y-3">
@@ -389,7 +387,7 @@ export const RoomsView: React.FC<{
       </div>
 
       {/* Desktop Table View (>= md breakpoint) */}
-      <div className="hidden md:block bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
+      <GlassCard className="hidden md:block bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
@@ -548,7 +546,7 @@ export const RoomsView: React.FC<{
             </tbody>
           </table>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Add Room Modal */}
       {showAddRoomModal && (

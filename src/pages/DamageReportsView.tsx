@@ -1,3 +1,4 @@
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
 import React, { useState } from 'react';
 import {
   AlertCircle,
@@ -33,15 +34,19 @@ export const DamageReportsView: React.FC = () => {
     updateDamageReportStatus,
     whatsAppRecipients,
     showToast,
+    isSaving,
+    reportLink,
+    setActiveTab,
   } = useKost();
 
   const isOwnerOrAdmin = currentUser.role === 'PEMILIK' || currentUser.role === 'ADMIN';
 
   // Modal create report
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(Boolean(reportLink?.roomNumber));
   const [lokasiTipe, setLokasiTipe] = useState<DamageLocationType>('KAMAR');
-  const [targetRoomNomor, setTargetRoomNomor] = useState(currentUser.kamar_nomor || '01');
-  const [blockCode, setBlockCode] = useState<BlockCode>('AB');
+  const [targetRoomNomor, setTargetRoomNomor] = useState((isOwnerOrAdmin ? rooms.find((room) => room.nomor === reportLink?.roomNumber)?.nomor : currentUser.kamar_nomor) || '01');
+  const ownRoom = rooms.find((room) => room.nomor === currentUser.kamar_nomor);
+  const [blockCode, setBlockCode] = useState<BlockCode>(ownRoom?.block_code || 'AB');
   const [lokasiDetail, setLokasiDetail] = useState('');
   const [kategori, setKategori] = useState('Kamar Mandi / Kran Air');
   const [deskripsi, setDeskripsi] = useState('');
@@ -59,7 +64,7 @@ export const DamageReportsView: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [filterLocation, setFilterLocation] = useState<string>('ALL');
 
-  const selectedRoom = rooms.find((r) => r.nomor === targetRoomNomor);
+  const selectedRoom = isOwnerOrAdmin ? rooms.find((r) => r.nomor === targetRoomNomor) : ownRoom;
   const isACRoom = selectedRoom?.tipe === 'AC';
 
   const kamarCategories = [
@@ -88,33 +93,39 @@ export const DamageReportsView: React.FC = () => {
 
   const currentCategories = lokasiTipe === 'KAMAR' ? kamarCategories : areaBersamaCategories;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (lokasiTipe === 'KAMAR' && !selectedRoom) {
+      showToast('Pilih kamar yang tercatat untuk membuat laporan.', 'error');
+      return;
+    }
     if (!deskripsi.trim()) {
       showToast('Mohon berikan deskripsi kerusakan fasilitas', 'error');
       return;
     }
 
-    const room = lokasiTipe === 'KAMAR' ? rooms.find((r) => r.nomor === targetRoomNomor) : undefined;
-    const finalBlockCode = lokasiTipe === 'KAMAR' ? (room ? room.block_code : blockCode) : blockCode;
+    const room = lokasiTipe === 'KAMAR' ? selectedRoom : undefined;
+    const finalBlockCode = room?.block_code || (!isOwnerOrAdmin ? ownRoom?.block_code : blockCode) || blockCode;
 
-    addDamageReport({
+    const result = await addDamageReport({
       reporter_id: currentUser.id,
       reporter_name: currentUser.nama,
       reporter_room: currentUser.kamar_nomor,
       lokasi_tipe: lokasiTipe,
       room_id: room?.id,
-      room_nomor: lokasiTipe === 'KAMAR' ? targetRoomNomor : undefined,
+      room_nomor: room?.nomor,
       block_code: finalBlockCode,
       lokasi_detail:
         lokasiTipe === 'KAMAR'
-          ? `Kamar ${targetRoomNomor} (${lokasiDetail.trim() || 'Fasilitas Kamar'})`
+          ? lokasiDetail.trim() || 'Fasilitas Kamar'
           : lokasiDetail.trim() || 'Fasilitas Area Bersama',
       kategori,
       deskripsi: deskripsi.trim(),
       urgensi,
     });
 
+    if (!result.success) return;
+    if (reportLink?.roomNumber) setActiveTab('damage');
     setShowCreateModal(false);
     setDeskripsi('');
     setLokasiDetail('');
@@ -125,23 +136,25 @@ export const DamageReportsView: React.FC = () => {
     setUpdateStatus(r.status);
     setUpdateCatatan(r.catatan || '');
     setUpdateJadwal(r.jadwal_perbaikan || '');
-    setUpdateBiaya(r.biaya ? String(r.biaya) : '');
+    setUpdateBiaya(r.biaya != null ? String(r.biaya) : '');
   };
 
-  const handleSaveStatus = (e: React.FormEvent) => {
+  const handleSaveStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingReport) return;
 
-    updateDamageReportStatus(editingReport.id, updateStatus, {
-      catatan: updateCatatan.trim() || undefined,
-      jadwal_perbaikan: updateJadwal || undefined,
-      biaya: updateBiaya ? Number(updateBiaya) : undefined,
-    });
-    setEditingReport(null);
+    const result = await updateDamageReportStatus(editingReport.id, updateStatus, {
+      catatan: updateCatatan.trim(),
+      jadwal_perbaikan: updateJadwal,
+      biaya: updateBiaya === '' ? null : Number(updateBiaya),
+    }, editingReport.updated_at);
+    if (result.success) setEditingReport(null);
   };
 
+  const linkedId = reportLink?.tab === 'damage' ? reportLink.id : undefined;
   const filteredReports = damageReports
     .filter((r) => {
+      if (linkedId) return r.id === linkedId;
       if (filterUrgency !== 'ALL' && r.urgensi !== filterUrgency) return false;
       if (filterStatus !== 'ALL' && r.status !== filterStatus) return false;
       if (filterLocation !== 'ALL' && r.lokasi_tipe !== filterLocation) return false;
@@ -156,13 +169,17 @@ export const DamageReportsView: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12">
+      {reportLink?.roomNumber && !isOwnerOrAdmin && reportLink.roomNumber !== ownRoom?.nomor && (
+        <p className="glass-error mb-3" role="status">
+          QR mengarah ke Kamar {reportLink.roomNumber}. {ownRoom ? 'Formulir memakai kamar yang tercatat pada akun Anda.' : 'Hubungi pengelola untuk mencatat penempatan kamar.'}
+        </p>
+      )}
+      {linkedId && <button type="button" className="glass-secondary" onClick={() => setActiveTab('damage')}>Tampilkan semua laporan kerusakan</button>}
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <Wrench className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-            Laporan Kerusakan Sarana Prasarana
-          </h1>
+          <RevealTitle className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2" icon={<Wrench className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+            }>Laporan Kerusakan Sarana Prasarana</RevealTitle>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Penanganan kerusakan fasilitas kamar dan area bersama dengan jadwal, biaya, dan WhatsApp alert
           </p>
@@ -178,7 +195,7 @@ export const DamageReportsView: React.FC = () => {
       </div>
 
       {/* Filter and stats */}
-      <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs transition-colors">
+      <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs transition-colors">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="font-semibold text-slate-700 dark:text-slate-300">Filter Urgensi:</span>
           <select
@@ -222,15 +239,15 @@ export const DamageReportsView: React.FC = () => {
         <span className="text-slate-500 dark:text-slate-400">
           Menampilkan <strong className="text-slate-900 dark:text-white">{filteredReports.length}</strong> tiket laporan
         </span>
-      </div>
+      </GlassCard>
 
       {/* Reports Grid */}
       <div className="space-y-3">
         {filteredReports.length === 0 ? (
-          <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 text-xs transition-colors">
+          <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 text-xs transition-colors">
             <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2 opacity-60" />
             Tidak ada laporan kerusakan pada filter yang dipilih. Seluruh fasilitas terawat dengan baik!
-          </div>
+          </GlassCard>
         ) : (
           filteredReports.map((report) => {
             const isTinggi = report.urgensi === 'TINGGI';
@@ -314,13 +331,16 @@ export const DamageReportsView: React.FC = () => {
                 </div>
 
                 {/* Schedule & Notes */}
-                {(report.jadwal_perbaikan || report.catatan || report.biaya) && (
+                {(report.jadwal_perbaikan || report.catatan || report.biaya != null) && (
                   <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-1">
                     {report.jadwal_perbaikan && (
                       <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-semibold">
                         <Calendar className="w-3.5 h-3.5" />
                         Jadwal Teknisi:{' '}
-                        {new Date(report.jadwal_perbaikan).toLocaleString('id-ID', {
+                        {new Date(report.jadwal_perbaikan.includes('T')
+                          ? report.jadwal_perbaikan.replace(/Z$/, '+00:00').replace(/^(.*T\d{2}:\d{2}(?::\d{2})?)$/, '$1+07:00')
+                          : report.jadwal_perbaikan + 'T00:00:00+07:00').toLocaleString('id-ID', {
+                          timeZone: 'Asia/Jakarta',
                           day: 'numeric',
                           month: 'long',
                           year: 'numeric',
@@ -378,7 +398,7 @@ export const DamageReportsView: React.FC = () => {
       {/* CREATE DAMAGE REPORT MODAL */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
+          <GlassCard className="bg-white dark:bg-slate-900 rounded-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Wrench className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -441,7 +461,8 @@ export const DamageReportsView: React.FC = () => {
                     </div>
                   ) : (
                     <select
-                      value={targetRoomNomor}
+                      value={isOwnerOrAdmin ? targetRoomNomor : ownRoom?.nomor || ''}
+                        disabled={!isOwnerOrAdmin}
                       onChange={(e) => setTargetRoomNomor(e.target.value)}
                       className="w-full p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-mono text-base sm:text-xs"
                     >
@@ -457,7 +478,8 @@ export const DamageReportsView: React.FC = () => {
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Gedung / Lokasi</label>
                   <select
-                    value={blockCode}
+                    value={isOwnerOrAdmin ? blockCode : ownRoom?.block_code || blockCode}
+                        disabled={!isOwnerOrAdmin}
                     onChange={(e) => setBlockCode(e.target.value as any)}
                     className="w-full p-2.5 sm:p-2 border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-base sm:text-xs"
                   >
@@ -567,7 +589,7 @@ export const DamageReportsView: React.FC = () => {
               {/* Actions */}
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Notifikasi WA langsung terkirim ke Ibu Kost
+                  Draf WhatsApp tersedia untuk pengelola
                 </span>
                 <div className="flex gap-2">
                   <button
@@ -579,6 +601,7 @@ export const DamageReportsView: React.FC = () => {
                   </button>
                   <button
                     type="submit"
+                  disabled={isSaving}
                     className="px-4 py-2.5 min-h-[44px] bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
                   >
                     Kirim Laporan Kerusakan
@@ -586,14 +609,14 @@ export const DamageReportsView: React.FC = () => {
                 </div>
               </div>
             </form>
-          </div>
+          </GlassCard>
         </div>
       )}
 
       {/* EDIT STATUS MODAL FOR ADMIN / OWNER */}
       {editingReport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs">
+          <GlassCard className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs">
             <h2 className="text-base font-bold text-slate-900 dark:text-white mb-1">Tindak Lanjut Kerusakan</h2>
             <p className="text-slate-500 dark:text-slate-400 mb-3">
               {editingReport.kategori} · {editingReport.lokasi_detail}
@@ -603,7 +626,7 @@ export const DamageReportsView: React.FC = () => {
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Perbaikan</label>
                 <select
-                  value={updateStatus}
+                  aria-label="Status perbaikan" value={updateStatus}
                   onChange={(e) => setUpdateStatus(e.target.value as any)}
                   className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 >
@@ -618,11 +641,11 @@ export const DamageReportsView: React.FC = () => {
 
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Jadwal Kunjungan Teknisi
+                  Jadwal Kunjungan Teknisi (WIB)
                 </label>
                 <input
-                  type="datetime-local"
-                  value={updateJadwal}
+                  type="datetime-local" aria-label="Jadwal kunjungan teknisi (WIB)"
+                  value={updateJadwal.length === 10 ? updateJadwal + 'T09:00' : updateJadwal}
                   onChange={(e) => setUpdateJadwal(e.target.value)}
                   className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg font-mono bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
@@ -664,13 +687,14 @@ export const DamageReportsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
+                  disabled={isSaving}
                   className="px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg font-semibold shadow-md shadow-emerald-950/30 cursor-pointer"
                 >
                   Simpan Status
                 </button>
               </div>
             </form>
-          </div>
+          </GlassCard>
         </div>
       )}
     </div>

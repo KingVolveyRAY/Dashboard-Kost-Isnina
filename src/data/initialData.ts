@@ -1,37 +1,4 @@
-import {
-  BlockCode,
-  DamageReport,
-  NotificationLog,
-  Occupancy,
-  PendingResidentApproval,
-  Resident,
-  Room,
-  User,
-  WhatsAppRecipient,
-  WifiReport,
-  WifiZone,
-} from '../types';
-
-export const INITIAL_ADMIN_USERS: User[] = [
-  {
-    id: 'usr_pemilik',
-    nama: 'Ibu Hj. Isnina',
-    email: 'isnina.owner@kostisnina.id',
-    role: 'PEMILIK',
-    no_hp: '+628131000622',
-    avatar_url: '',
-  },
-  {
-    id: 'usr_admin',
-    nama: 'Muhammad Rayhan Ramadhan',
-    email: 'rayhanramadan402@gmail.com',
-    role: 'ADMIN',
-    no_hp: '+6285776418145',
-    avatar_url: '',
-  },
-];
-
-export const INITIAL_USERS: User[] = INITIAL_ADMIN_USERS;
+import type { Room, WhatsAppRecipient, WifiZone } from '../types/index.ts';
 
 export const INITIAL_WIFI_ZONES: WifiZone[] = [
   {
@@ -197,24 +164,6 @@ export const CLEAN_ROOMS: Room[] = INITIAL_ROOMS.map((r) => ({
   status_manual: r.status_manual === 'NON_SEWA' ? 'NON_SEWA' : null,
   keterangan: r.id === 'rm_28' ? 'Kamar Satpam (Fasilitas Keamanan - Non-Sewa)' : undefined,
 }));
-
-// Fresh state: Zero dummy residents
-export const INITIAL_RESIDENTS: Resident[] = [];
-
-// Fresh state: Zero dummy occupancies
-export const INITIAL_OCCUPANCIES: Occupancy[] = [];
-
-// Fresh state: Zero dummy damage tickets
-export const INITIAL_DAMAGE_REPORTS: DamageReport[] = [];
-
-// Fresh state: Zero dummy wifi reports
-export const INITIAL_WIFI_REPORTS: WifiReport[] = [];
-
-// Fresh state: Zero dummy notification logs
-export const INITIAL_NOTIFICATION_LOGS: NotificationLog[] = [];
-
-// Fresh state: Zero dummy pending approvals
-export const INITIAL_PENDING_APPROVALS: PendingResidentApproval[] = [];
 
 // WhatsApp notification recipients for Pengelola Kost
 export const getInitialWhatsAppRecipients = (): WhatsAppRecipient[] => [

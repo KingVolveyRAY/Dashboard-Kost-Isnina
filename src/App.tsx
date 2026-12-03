@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
+import { useSmoothScroll } from './components/GlassMotion';
 import { AddResidentModal } from './components/AddResidentModal';
 import { MobileBottomNav } from './components/Navbar';
 import { NotificationDrawer } from './components/NotificationDrawer';
@@ -8,17 +9,18 @@ import { RoomQrCodeModal } from './components/RoomQrCodeModal';
 import { Sidebar } from './components/Sidebar';
 import { TopHeader } from './components/TopHeader';
 import { KostProvider, useKost } from './context/KostContext';
-import { DamageReportsView } from './pages/DamageReportsView';
-import { DashboardView } from './pages/DashboardView';
-import { FacilitiesView } from './pages/FacilitiesView';
-import { ImportDataView } from './pages/ImportDataView';
 import { LoginView } from './pages/LoginView';
-import { RegisteredUsersView } from './pages/RegisteredUsersView';
-import { ResidentsView } from './pages/ResidentsView';
-import { RoomsView } from './pages/RoomsView';
-import { SettingsView } from './pages/SettingsView';
-import { WifiReportsView } from './pages/WifiReportsView';
 import { Room } from './types';
+
+const DamageReportsView = lazy(() => import('./pages/DamageReportsView').then((module) => ({ default: module.DamageReportsView })));
+const DashboardView = lazy(() => import('./pages/DashboardView').then((module) => ({ default: module.DashboardView })));
+const FacilitiesView = lazy(() => import('./pages/FacilitiesView').then((module) => ({ default: module.FacilitiesView })));
+const ImportDataView = lazy(() => import('./pages/ImportDataView').then((module) => ({ default: module.ImportDataView })));
+const RegisteredUsersView = lazy(() => import('./pages/RegisteredUsersView').then((module) => ({ default: module.RegisteredUsersView })));
+const ResidentsView = lazy(() => import('./pages/ResidentsView').then((module) => ({ default: module.ResidentsView })));
+const RoomsView = lazy(() => import('./pages/RoomsView').then((module) => ({ default: module.RoomsView })));
+const SettingsView = lazy(() => import('./pages/SettingsView').then((module) => ({ default: module.SettingsView })));
+const WifiReportsView = lazy(() => import('./pages/WifiReportsView').then((module) => ({ default: module.WifiReportsView })));
 
 const MainApp: React.FC = () => {
   const {
@@ -28,7 +30,11 @@ const MainApp: React.FC = () => {
     toast,
     isAuthenticated,
     currentUser,
+    syncError,
+    reportLink,
   } = useKost();
+
+  useSmoothScroll(isAuthenticated ? activeTab + (reportLink?.id || reportLink?.roomNumber || '') : 'login');
 
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isRoleSwitcherOpen, setIsRoleSwitcherOpen] = useState(false);
@@ -55,7 +61,7 @@ const MainApp: React.FC = () => {
     return (
       <div className="font-sans">
         {toast && (
-          <div className="fixed top-4 right-4 z-50 max-w-sm p-4 bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-800 flex items-center gap-3 animate-in slide-in-from-top-4 duration-200">
+          <div role="status" className="fixed top-4 right-4 z-[60] max-w-sm p-4 bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-800 flex items-center gap-3 animate-in slide-in-from-top-4 duration-200">
             <span
               className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                 toast.type === 'success'
@@ -76,15 +82,10 @@ const MainApp: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 flex font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-200 relative overflow-hidden">
-      {/* Background Decorative Ambient Blobs matching Login Dashboard in Dark Mode */}
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-emerald-500/5 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-0" />
-      <div className="fixed bottom-10 right-1/4 w-96 h-96 bg-cyan-500/5 dark:bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -z-0" />
-      <div className="fixed top-1/2 right-10 w-72 h-72 bg-purple-500/5 dark:bg-purple-500/10 rounded-full blur-3xl pointer-events-none -z-0" />
-
+    <div className="glass-stage glass-workspace min-h-screen flex font-sans selection:bg-emerald-500 selection:text-white relative overflow-x-clip">
       {/* Toast Notification Banner */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 max-w-sm p-4 bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-800 flex items-center gap-3 animate-in slide-in-from-top-4 duration-200">
+        <div role="status" className="fixed top-4 right-4 z-[60] max-w-sm p-4 bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-800 flex items-center gap-3 animate-in slide-in-from-top-4 duration-200">
           <span
             className={`w-2.5 h-2.5 rounded-full shrink-0 ${
               toast.type === 'success'
@@ -105,48 +106,53 @@ const MainApp: React.FC = () => {
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
-        onOpenNotifications={() => setIsNotificationDrawerOpen(true)}
+        onOpenNotifications={() => setIsNotificationDrawerOpen(currentUser.role !== 'PENGHUNI')}
       />
 
       {/* Main Workspace Area (Offset by md:pl-64 for the side navbar) */}
-      <div className="md:pl-64 flex-1 flex flex-col min-h-screen w-full overflow-x-hidden">
+      <div className="md:pl-64 flex-1 flex flex-col min-h-screen min-w-0 w-full">
         {/* Sleek Top Header Bar */}
         <TopHeader
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
-          onOpenNotifications={() => setIsNotificationDrawerOpen(true)}
+          onOpenNotifications={() => setIsNotificationDrawerOpen(currentUser.role !== 'PENGHUNI')}
           onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
         />
 
         {/* Viewport Content */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-8">
-          {activeTab === 'dashboard' && (
-            <DashboardView
-              onSelectRoom={(id) => setSelectedRoomId(id)}
-              onOpenAddResident={() => handleOpenAddResident()}
-              onOpenQrCode={(room) => handleOpenQrCode(room)}
-            />
+          {syncError && (
+            <p className="glass-error mb-4" role="status">Sinkronisasi tertunda. {syncError}</p>
           )}
-          {activeTab === 'rooms' && (
-            <RoomsView
-              onSelectRoom={(id) => setSelectedRoomId(id)}
-              onOpenAddResident={(id) => handleOpenAddResident(id)}
-              onOpenQrCode={(room) => handleOpenQrCode(room)}
-            />
-          )}
-          {activeTab === 'residents' && (
-            <ResidentsView
-              onOpenAddResident={() => handleOpenAddResident()}
-              onSelectRoom={(id) => setSelectedRoomId(id)}
-            />
-          )}
-          {activeTab === 'wifi' && <WifiReportsView />}
-          {activeTab === 'damage' && <DamageReportsView />}
-          {activeTab === 'facilities' && <FacilitiesView />}
-          {activeTab === 'import' && <ImportDataView />}
-          {activeTab === 'registered-users' && currentUser.role === 'ADMIN' && (
-            <RegisteredUsersView />
-          )}
-          {activeTab === 'settings' && <SettingsView />}
+          <Suspense fallback={<p className="p-4 text-sm" role="status">Memuat tampilan…</p>}>
+            {activeTab === 'dashboard' && (
+              <DashboardView
+                onSelectRoom={(id) => setSelectedRoomId(id)}
+                onOpenAddResident={() => handleOpenAddResident()}
+                onOpenQrCode={(room) => handleOpenQrCode(room)}
+              />
+            )}
+            {activeTab === 'rooms' && (
+              <RoomsView
+                onSelectRoom={(id) => setSelectedRoomId(id)}
+                onOpenAddResident={(id) => handleOpenAddResident(id)}
+                onOpenQrCode={(room) => handleOpenQrCode(room)}
+              />
+            )}
+            {activeTab === 'residents' && (
+              <ResidentsView
+                onOpenAddResident={() => handleOpenAddResident()}
+                onSelectRoom={(id) => setSelectedRoomId(id)}
+              />
+            )}
+            {activeTab === 'wifi' && <WifiReportsView />}
+            {activeTab === 'damage' && <DamageReportsView key={reportLink?.roomNumber || 'damage'} />}
+            {activeTab === 'facilities' && <FacilitiesView />}
+            {activeTab === 'import' && <ImportDataView />}
+            {activeTab === 'registered-users' && currentUser.role === 'ADMIN' && (
+              <RegisteredUsersView />
+            )}
+            {activeTab === 'settings' && <SettingsView />}
+          </Suspense>
         </main>
 
         {/* Quiet Footer */}
@@ -157,9 +163,7 @@ const MainApp: React.FC = () => {
               <span>·</span>
               <span>Sistem Manajemen & Pelaporan Resmi</span>
             </div>
-            <p className="text-slate-400 dark:text-slate-500">
-              58 Kamar · 11 Zona WiFi · Notifikasi WhatsApp Ibu Kost
-            </p>
+
           </div>
         </footer>
       </div>

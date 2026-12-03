@@ -238,7 +238,7 @@ export const MobileBottomNav: React.FC = () => {
 
   if (isOwnerOrAdmin) {
     return (
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-xl transition-colors select-none touch-manipulation pb-safe">
+      <div className="glass-topbar md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-xl transition-colors select-none touch-manipulation pb-safe">
         <div className="grid grid-cols-5 items-center h-16 px-1 text-center">
           <button
             onClick={() => setActiveTab('dashboard')}
@@ -302,7 +302,7 @@ export const MobileBottomNav: React.FC = () => {
 
   // Resident Bottom Navigation (Optimized for Android Thumb Reach)
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-xl transition-colors select-none touch-manipulation pb-safe">
+    <div className="glass-topbar md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-xl transition-colors select-none touch-manipulation pb-safe">
       <div className="grid grid-cols-4 items-center h-16 px-2 text-center">
         <button
           onClick={() => setActiveTab('dashboard')}

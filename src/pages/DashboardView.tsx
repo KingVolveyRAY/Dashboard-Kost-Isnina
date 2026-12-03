@@ -1,10 +1,5 @@
+import { GlassCard, RevealTitle } from '../components/GlassMotion';
 import React, { useState } from 'react';
-import {
-  Area,
-  AreaChart,
-  ResponsiveContainer,
-  Tooltip as RechartsTooltip,
-} from 'recharts';
 import {
   AlertTriangle,
   ArrowRight,
@@ -54,6 +49,7 @@ export const DashboardView: React.FC<{
     wifiReports,
     damageReports,
     pendingApprovals,
+    whatsAppRecipients,
     approveResident,
     rejectResident,
     getZoneStatus,
@@ -77,7 +73,7 @@ export const DashboardView: React.FC<{
   let occupiedRoomsCount = 0;
   let emptyRoomsCount = 0;
   let repairRoomsCount = 0;
-  let totalActiveTenants = 0;
+  const totalActiveTenants = new Set(occupancies.filter((item) => !item.tanggal_keluar && item.jenis_hunian === 'MENGHUNI').map((item) => item.resident_id)).size;
   let totalBarangSajaRooms = 0;
 
   for (const r of rentableRooms) {
@@ -93,7 +89,6 @@ export const DashboardView: React.FC<{
       } else {
         emptyRoomsCount++;
       }
-      totalActiveTenants += occ.count;
     }
   }
 
@@ -101,8 +96,9 @@ export const DashboardView: React.FC<{
   const maxCapacity = rentableRooms.reduce((acc, r) => acc + r.kapasitas, 0);
 
   // Parking calculations
-  const motorCount = residents.filter((res) => res.kendaraan?.jenis === 'MOTOR').length;
-  const mobilCount = residents.filter((res) => res.kendaraan?.jenis === 'MOBIL').length;
+  const activeResidentIds = new Set(occupancies.filter((item) => !item.tanggal_keluar && item.jenis_hunian === 'MENGHUNI').map((item) => item.resident_id));
+  const motorCount = residents.filter((res) => activeResidentIds.has(res.id) && res.kendaraan?.jenis === 'MOTOR').length;
+  const mobilCount = residents.filter((res) => activeResidentIds.has(res.id) && res.kendaraan?.jenis === 'MOBIL').length;
 
   // Open reports
   const openWifiReports = wifiReports.filter((r) => ['BARU', 'DITERIMA', 'DIPROSES'].includes(r.status));
@@ -118,53 +114,12 @@ export const DashboardView: React.FC<{
     ? Math.round((occupiedRoomsCount / rentableRooms.length) * 100)
     : 0;
 
-  const pendingRepairsCount = openDamageReports.length;
 
-  const occupancySparklineData = [
-    { label: 'H-6', value: Math.max(occupancyPercentage - 5, 70) },
-    { label: 'H-5', value: Math.max(occupancyPercentage - 4, 72) },
-    { label: 'H-4', value: Math.max(occupancyPercentage - 3, 75) },
-    { label: 'H-3', value: Math.max(occupancyPercentage - 2, 78) },
-    { label: 'H-2', value: Math.max(occupancyPercentage - 1, 80) },
-    { label: 'H-1', value: Math.max(occupancyPercentage - 1, 82) },
-    { label: 'Hari Ini', value: occupancyPercentage },
-  ];
-
-  const residentsSparklineData = [
-    { label: 'H-6', value: Math.max(totalActiveTenants - 5, 0) },
-    { label: 'H-5', value: Math.max(totalActiveTenants - 4, 0) },
-    { label: 'H-4', value: Math.max(totalActiveTenants - 3, 0) },
-    { label: 'H-3', value: Math.max(totalActiveTenants - 2, 0) },
-    { label: 'H-2', value: Math.max(totalActiveTenants - 1, 0) },
-    { label: 'H-1', value: totalActiveTenants },
-    { label: 'Hari Ini', value: totalActiveTenants },
-  ];
 
   const totalActiveMaintenance = openDamageReports.length + openWifiReports.length;
-  const highUrgencyDamageCount = openDamageReports.filter((r) => r.urgensi === 'TINGGI').length;
-  const scheduledDamageCount = openDamageReports.filter((r) => r.status === 'DIJADWALKAN').length;
-  const inProgressDamageCount = openDamageReports.filter((r) => r.status === 'DIPROSES').length;
 
-  const maintenanceSparklineData = [
-    { label: 'H-6', value: Math.max(totalActiveMaintenance + 3, 2) },
-    { label: 'H-5', value: Math.max(totalActiveMaintenance + 2, 2) },
-    { label: 'H-4', value: Math.max(totalActiveMaintenance + 1, 1) },
-    { label: 'H-3', value: Math.max(totalActiveMaintenance + 2, 2) },
-    { label: 'H-2', value: Math.max(totalActiveMaintenance + 1, 1) },
-    { label: 'H-1', value: totalActiveMaintenance },
-    { label: 'Hari Ini', value: totalActiveMaintenance },
-  ];
 
   const pendingApprovalsCount = pendingApprovals.length;
-  const approvalsSparklineData = [
-    { label: 'H-6', value: 1 },
-    { label: 'H-5', value: 2 },
-    { label: 'H-4', value: 1 },
-    { label: 'H-3', value: 3 },
-    { label: 'H-2', value: 2 },
-    { label: 'H-1', value: 2 },
-    { label: 'Hari Ini', value: pendingApprovalsCount },
-  ];
 
   const [showApprovalModal, setShowApprovalModal] = useState(false);
 
@@ -200,17 +155,10 @@ export const DashboardView: React.FC<{
     setIsEditingMyMeter(true);
   };
 
-  const handleSaveMyMeter = () => {
+  const handleSaveMyMeter = async () => {
     if (!myRoom) return;
-    const cleanMeter = myMeterInput.trim();
-    updateRoom(myRoom.id, { nomor_meter_listrik: cleanMeter || undefined });
-    setIsEditingMyMeter(false);
-    showToast(
-      cleanMeter
-        ? `Nomor meter PLN Kamar ${myRoom.nomor} berhasil disimpan!`
-        : `Nomor meter PLN Kamar ${myRoom.nomor} telah dikosongkan.`,
-      'success'
-    );
+    const result = await updateRoom(myRoom.id, { nomor_meter_listrik: myMeterInput.trim() });
+    if (result.success) setIsEditingMyMeter(false);
   };
 
   // RESIDENT EXPERIENCE VIEW
@@ -224,7 +172,7 @@ export const DashboardView: React.FC<{
               <span className="text-xs uppercase tracking-wider font-semibold text-emerald-300">
                 Beranda Penghuni Kost Isnina
               </span>
-              <h1 className="text-2xl font-bold mt-1">Halo, {currentUser.nama}!</h1>
+              <RevealTitle className="text-2xl font-bold mt-1">{'Halo, ' + currentUser.nama + '!'}</RevealTitle>
               <p className="text-xs text-slate-200 mt-1">
                 Kamar {currentUser.kamar_nomor || '-'} · Gedung {myRoom?.block_code || 'Kost'} · Tipe {myRoom?.tipe || '-'}
               </p>
@@ -251,7 +199,7 @@ export const DashboardView: React.FC<{
         {/* Room & WiFi Status Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Card 1: My Room Info */}
-          <div className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
+          <GlassCard className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kamar Saya</span>
               <button
@@ -344,10 +292,10 @@ export const DashboardView: React.FC<{
                 </button>
               </div>
             )}
-          </div>
+          </GlassCard>
 
           {/* Card 2: Wifi Status */}
-          <div className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
+          <GlassCard className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status WiFi Zona Anda</span>
               <span
@@ -389,10 +337,10 @@ export const DashboardView: React.FC<{
                 Periksa / Dukung Laporan Zona Ini →
               </button>
             </div>
-          </div>
+          </GlassCard>
 
           {/* Card 3: Facilities Quick Guide */}
-          <div className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
+          <GlassCard className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Fasilitas Bersama</span>
             <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
               <p className="flex items-center gap-1.5">
@@ -416,11 +364,11 @@ export const DashboardView: React.FC<{
                 Lihat Panduan & Aturan Lengkap →
               </button>
             </div>
-          </div>
+          </GlassCard>
         </div>
 
         {/* My Active Reports */}
-        <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs transition-colors">
+        <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs transition-colors">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Laporan Aktif Saya ({myOpenReports.length})</h2>
@@ -472,7 +420,7 @@ export const DashboardView: React.FC<{
               })}
             </div>
           )}
-        </div>
+        </GlassCard>
       </div>
     );
   }
@@ -481,16 +429,14 @@ export const DashboardView: React.FC<{
   return (
     <div className="space-y-8 pb-12">
       {/* Top Banner / Welcome */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-overview flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Ringkasan Pengelolaan Kost Isnina
-          </h1>
+          <RevealTitle className="overview-title font-bold tracking-tight">Ringkasan Pengelolaan Kost Isnina</RevealTitle>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Data acuan operasional 58 kamar, 11 zona WiFi, dan pelaporan real-time
+            {rooms.length} kamar · {wifiZones.length} zona WiFi · {openDamageReports.length} laporan perbaikan aktif
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => onOpenQrCode?.(rooms[0])}
             className="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -516,268 +462,27 @@ export const DashboardView: React.FC<{
         </div>
       </div>
 
-      {/* TOP SUMMARY STATS SECTION */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Card 1: Current Occupancy Rate */}
-        <div className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-colors">
-          <div>
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                <Home className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                Current Occupancy Rate
-              </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
-                <TrendingUp className="w-3 h-3" /> +2.4% minggu ini
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
-                {occupancyPercentage}%
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                ({occupiedRoomsCount}/{rentableRooms.length} kamar terisi)
-              </span>
-            </div>
-
-            {/* Occupancy Progress Meter */}
-            <div className="w-full bg-slate-100 dark:bg-slate-900 h-2 rounded-full overflow-hidden mt-2.5 mb-1.5">
-              <div
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-500"
-                style={{ width: `${occupancyPercentage}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="h-12 w-full mt-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={occupancySparklineData}>
-                <defs>
-                  <linearGradient id="gradOccupancy" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#059669" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#059669" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <RechartsTooltip
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded-md font-mono shadow-xs border border-slate-700">
-                          {payload[0].payload.label}: {payload[0].value}%
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="#059669"
-                  strokeWidth={2}
-                  fillOpacity={1}
-                  fill="url(#gradOccupancy)"
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>{totalActiveTenants} Mahasiswa Aktif · {emptyRoomsCount} Kosong</span>
-            <button
-              onClick={() => setSelectedBlockFilter('ALL')}
-              className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-semibold cursor-pointer"
-            >
-              Lihat Denah →
-            </button>
-          </div>
-        </div>
-
-        {/* Card 2: Active Maintenance Requests */}
-        <div className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-colors">
-          <div>
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                <Wrench className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                Active Maintenance Requests
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                  highUrgencyDamageCount > 0
-                    ? 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-900/60 font-bold animate-pulse'
-                    : totalActiveMaintenance > 0
-                    ? 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60'
-                    : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60'
-                }`}
-              >
-                {highUrgencyDamageCount > 0 ? (
-                  <>
-                    <AlertTriangle className="w-3 h-3 text-rose-600 dark:text-rose-400" />
-                    {highUrgencyDamageCount} Kritis
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                    Terkendali
-                  </>
-                )}
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
-                {totalActiveMaintenance}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                tiket pemeliharaan aktif ({openDamageReports.length} sarana · {openWifiReports.length} WiFi)
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300 font-semibold border dark:border-rose-800/40">
-                {scheduledDamageCount} Terjadwal
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 font-semibold border dark:border-blue-800/40">
-                {inProgressDamageCount} Dikerjakan
-              </span>
-            </div>
-          </div>
-
-          <div className="h-12 w-full mt-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={maintenanceSparklineData}>
-                <defs>
-                  <linearGradient id="gradRepairs" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#e11d48" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#e11d48" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <RechartsTooltip
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded-md font-mono shadow-xs border border-slate-700">
-                          {payload[0].payload.label}: {payload[0].value} tiket
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="#e11d48"
-                  strokeWidth={2}
-                  fillOpacity={1}
-                  fill="url(#gradRepairs)"
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>{problematicZones.length > 0 ? `${problematicZones.length} Router Gangguan` : '11 Zona WiFi Normal'}</span>
-            <button
-              onClick={() => setActiveTab('damage')}
-              className="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 font-semibold cursor-pointer"
-            >
-              Kelola Kerusakan →
-            </button>
-          </div>
-        </div>
-
-        {/* Card 3: Pending Resident Approvals */}
-        <div className="p-5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-colors">
-          <div>
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                Pending Resident Approvals
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                  pendingApprovalsCount > 0
-                    ? 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-800/60 font-bold'
-                    : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70'
-                }`}
-              >
-                {pendingApprovalsCount > 0 ? (
-                  <>
-                    <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                    {pendingApprovalsCount} Menunggu
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                    Selesai
-                  </>
-                )}
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-bold text-slate-900 dark:text-white font-mono tabular-nums">
-                {pendingApprovalsCount}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                calon penghuni menunggu verifikasi penempatan
-              </span>
-            </div>
-
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
-              {pendingApprovalsCount > 0
-                ? `${pendingApprovals[0]?.nama} (${pendingApprovals[0]?.target_room_nomor}) & ${pendingApprovalsCount - 1} pendaftar lain`
-                : 'Semua permohonan sewa baru telah disetujui & aktif'}
-            </p>
-          </div>
-
-          <div className="h-12 w-full mt-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={approvalsSparklineData}>
-                <defs>
-                  <linearGradient id="gradApprovals" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <RechartsTooltip
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded-md font-mono shadow-xs border border-slate-700">
-                          {payload[0].payload.label}: {payload[0].value} calon
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="#6366f1"
-                  strokeWidth={2}
-                  fillOpacity={1}
-                  fill="url(#gradApprovals)"
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-            <button
-              onClick={() => setShowApprovalModal(true)}
-              className="w-full py-1.5 px-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-950/20 transition-all cursor-pointer"
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              <span>Tinjau & Setujui Calon ({pendingApprovalsCount})</span>
-            </button>
-          </div>
-        </div>
+        <GlassCard className="summary-tile">
+          <div className="summary-label"><Home size={19} /> Okupansi kamar</div>
+          <p className="summary-value">{occupancyPercentage}<small>%</small></p>
+          <p>{occupiedRoomsCount} dari {rentableRooms.length} kamar sewa terisi</p>
+          <progress aria-label="Persentase okupansi kamar" value={occupancyPercentage} max={100} />
+        </GlassCard>
+        <GlassCard className="summary-tile">
+          <div className="summary-label"><Wrench size={19} /> Laporan aktif</div>
+          <p className="summary-value">{totalActiveMaintenance}</p>
+          <p>{openWifiReports.length} WiFi · {openDamageReports.length} kerusakan</p>
+          <button type="button" className="glass-secondary" onClick={() => setActiveTab('damage')}>Kelola kerusakan <ArrowRight size={15} /></button>
+        </GlassCard>
+        <GlassCard className="summary-tile">
+          <div className="summary-label"><UserCheck size={19} /> Pengajuan sewa</div>
+          <p className="summary-value">{pendingApprovalsCount}</p>
+          <p>Menunggu keputusan pengelola</p>
+          <button type="button" className="glass-secondary" onClick={() => setShowApprovalModal(true)}>
+            Tinjau pengajuan <ArrowRight size={15} />
+          </button>
+        </GlassCard>
       </div>
 
       {/* PENDING RESIDENT APPROVALS MODAL */}
@@ -926,13 +631,16 @@ export const DashboardView: React.FC<{
                       {/* Action Buttons */}
                       <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-200/60 dark:border-slate-800">
                         <button
-                          onClick={() => rejectResident(appr.id)}
+                          onClick={() => {
+                            const reason = window.prompt('Alasan penolakan (opsional)');
+                            if (reason !== null) void rejectResident(appr.id, reason);
+                          }}
                           className="px-3 py-1.5 border border-slate-300 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                         >
                           Tolak
                         </button>
                         <button
-                          onClick={() => approveResident(appr.id)}
+                          onClick={() => void approveResident(appr.id)}
                           className="px-4 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -948,7 +656,7 @@ export const DashboardView: React.FC<{
             {/* Modal Footer */}
             <div className="mt-6 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                Persetujuan otomatis menerbitkan notifikasi WhatsApp dan memperbarui okupansi kamar secara real-time.
+                Persetujuan memperbarui okupansi kamar dan menyiapkan draf notifikasi WhatsApp.
               </span>
               <button
                 onClick={() => setShowApprovalModal(false)}
@@ -964,7 +672,7 @@ export const DashboardView: React.FC<{
       {/* DSH-01, DSH-02, DSH-03: Primary Stat Cards (60-30-10 clean tabular discipline) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Total Kamar */}
-        <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
+        <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Kamar Disewakan</span>
             <Home className="w-4 h-4 text-slate-400" />
@@ -977,10 +685,10 @@ export const DashboardView: React.FC<{
             <span className="text-emerald-600 dark:text-emerald-400 font-medium">Terisi: {occupiedRoomsCount}</span>
             <span className="text-slate-500 dark:text-slate-400">Kosong: {emptyRoomsCount}</span>
           </div>
-        </div>
+        </GlassCard>
 
         {/* Metric 2: Penghuni Aktif vs Kapasitas Max */}
-        <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
+        <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Penghuni Aktif</span>
             <Users className="w-4 h-4 text-slate-400" />
@@ -995,10 +703,10 @@ export const DashboardView: React.FC<{
               <span className="text-purple-600 dark:text-purple-400 font-medium">{totalBarangSajaRooms} km barang</span>
             )}
           </div>
-        </div>
+        </GlassCard>
 
         {/* Metric 3: AC vs Non-AC */}
-        <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
+        <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Tipe Kamar Sewa</span>
             <Sparkles className="w-4 h-4 text-slate-400" />
@@ -1012,10 +720,10 @@ export const DashboardView: React.FC<{
             <span>26 AC · 31 Non-AC</span>
             <span className="text-[11px] text-slate-400 font-mono">+1 Satpam</span>
           </div>
-        </div>
+        </GlassCard>
 
         {/* Metric 4: WiFi Status & Laporan */}
-        <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
+        <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Jaringan & Gangguan</span>
             <Wifi className="w-4 h-4 text-slate-400" />
@@ -1033,13 +741,13 @@ export const DashboardView: React.FC<{
             <span className="text-rose-600 dark:text-rose-400 font-semibold">{openDamageReports.length} Kerusakan</span>
             <span className="text-blue-600 dark:text-blue-400 font-semibold">{openWifiReports.length} Tiket WiFi</span>
           </div>
-        </div>
+        </GlassCard>
       </div>
 
       {/* DSH-07 & Quick Alerts Bar */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Parking Quota Card */}
-        <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between transition-colors">
+        <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between transition-colors">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-700 dark:text-slate-300">
               <Car className="w-5 h-5" />
@@ -1061,10 +769,10 @@ export const DashboardView: React.FC<{
           >
             {mobilCount >= 2 ? 'Mobil Penuh' : 'Slot Tersedia'}
           </span>
-        </div>
+        </GlassCard>
 
         {/* Laporan Kerusakan Terbuka */}
-        <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between transition-colors">
+        <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between transition-colors">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center text-rose-700 dark:text-rose-400">
               <Wrench className="w-5 h-5" />
@@ -1085,17 +793,17 @@ export const DashboardView: React.FC<{
           >
             Lihat Tiket →
           </button>
-        </div>
+        </GlassCard>
 
         {/* Status WhatsApp Notification Ibu Kost */}
-        <div className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between transition-colors">
+        <GlassCard className="p-4 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between transition-colors">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
               <MessageSquare className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">WhatsApp Alert Ibu Kost</p>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">Aktif & Siap Menerima</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Draf WhatsApp</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{whatsAppRecipients.filter((recipient) => recipient.aktif).length} penerima aktif</p>
             </div>
           </div>
           <button
@@ -1104,17 +812,14 @@ export const DashboardView: React.FC<{
           >
             Pengaturan →
           </button>
-        </div>
+        </GlassCard>
       </div>
 
       {/* DSH-04: INTERACTIVE FLOOR PLAN / DENAH VISUAL OKUPANSI */}
-      <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-5 transition-colors">
+      <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-5 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              Denah Interaktif & Okupansi Kamar (58 Kamar)
-            </h2>
+            <RevealTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2" as="h2" icon={<Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}>{'Denah Interaktif & Okupansi (' + rooms.length + ' kamar)'}</RevealTitle>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Klik pada kotak kamar untuk melihat nama penghuni, nomor meter token listrik, dan detail
             </p>
@@ -1289,17 +994,14 @@ export const DashboardView: React.FC<{
             );
           })}
         </div>
-      </div>
+      </GlassCard>
 
       {/* DSH-05: STATUS 11 ZONA WIFI & RIWAYAT GANGGUAN */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
+        <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Wifi className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                Status 11 Zona WiFi (Router)
-              </h2>
+              <RevealTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2" as="h2" icon={<Wifi className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}>Status 11 Zona WiFi (Router)</RevealTitle>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Pemantauan per router & cakupan sinyal ke lantai 4
               </p>
@@ -1356,16 +1058,13 @@ export const DashboardView: React.FC<{
               );
             })}
           </div>
-        </div>
+        </GlassCard>
 
         {/* DSH-06: LAPORAN TERBUKA URUT URGENSI */}
-        <div className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
+        <GlassCard className="bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-500" />
-                Laporan Perlu Tindak Lanjut
-              </h2>
+              <RevealTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2" as="h2" icon={<AlertTriangle className="w-4 h-4 text-amber-500" />}>Laporan Perlu Tindak Lanjut</RevealTitle>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Diurutkan berdasarkan urgensi perbaikan sarana
               </p>
@@ -1436,7 +1135,7 @@ export const DashboardView: React.FC<{
               </div>
             )}
           </div>
-        </div>
+        </GlassCard>
       </div>
     </div>
   );

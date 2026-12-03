@@ -1,14 +1,27 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(async ({ mode, command, isPreview }) => {
+  const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
+  const api = command === 'serve' || isPreview ? (await import('./server/dev.ts')).kostApi(env) : null;
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), api],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'animation', test: /node_modules[\\/](gsap|lenis|motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
+            ],
+          },
+        },
       },
     },
     server: {
